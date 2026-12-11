@@ -7,11 +7,12 @@ import { Link } from '@/i18n/routing'
 
 interface HeroProps {
   /**
-   * Show the upcoming-programme flyer beside the headline. Driven by the
-   * `litRegistrationOpen` toggle in Sanity, so the team can retire it from the
-   * Studio once the cohort has run instead of needing a deploy.
+   * Upcoming-programme flyer shown beside the headline, or null to hide it.
+   * Driven by the `litRegistrationOpen` toggle in Sanity, so the team can
+   * retire it from the Studio once the cohort has run instead of needing a
+   * deploy, and by the current LIT edition's flyer being present in /public.
    */
-  showUpcomingFlyer?: boolean
+  upcomingFlyer?: { src: string; alt: string } | null
 }
 
 /**
@@ -20,7 +21,7 @@ interface HeroProps {
  * Animation: Simple fade-up with staggered reveal
  */
 
-export default function Hero({ showUpcomingFlyer = false }: HeroProps) {
+export default function Hero({ upcomingFlyer = null }: HeroProps) {
   const t = useTranslations('hero')
 
   return (
@@ -87,7 +88,7 @@ export default function Hero({ showUpcomingFlyer = false }: HeroProps) {
             </motion.div>
 
             {/* Upcoming programme flyer (mobile / tablet) */}
-            {showUpcomingFlyer && (
+            {upcomingFlyer && (
               <motion.div
                 className="lg:hidden mt-10 flex justify-center"
                 initial={{ opacity: 0, y: 12 }}
@@ -97,8 +98,8 @@ export default function Hero({ showUpcomingFlyer = false }: HeroProps) {
                 <Link href="/programs/lit" className="block relative group">
                   <div className="relative w-[280px] sm:w-[320px] rounded-2xl overflow-hidden bg-white border border-white/20 shadow-xl">
                     <Image
-                      src="/litflyer.webp"
-                      alt="LIT — Leadership Development Series for Nurses & Midwives. 27–29 August 2026, virtual, 1:00–3:30 PM GMT daily."
+                      src={upcomingFlyer.src}
+                      alt={upcomingFlyer.alt}
                       width={762}
                       height={1080}
                       className="w-full h-auto"
@@ -146,7 +147,7 @@ export default function Hero({ showUpcomingFlyer = false }: HeroProps) {
           </div>
 
           {/* Right - Upcoming programme flyer (desktop) */}
-          {showUpcomingFlyer && (
+          {upcomingFlyer && (
             <motion.div
               className="hidden lg:flex justify-center items-center"
               initial={{ opacity: 0, y: 30 }}
@@ -162,8 +163,8 @@ export default function Hero({ showUpcomingFlyer = false }: HeroProps) {
                   {/* Flyer */}
                   <div className="relative w-[360px] xl:w-[400px] rounded-3xl overflow-hidden bg-white border border-white/20 shadow-2xl rotate-[3deg] group-hover:rotate-0 group-hover:-translate-y-1.5 motion-slow group-hover:shadow-[0_28px_70px_rgba(0,0,0,0.45)]">
                     <Image
-                      src="/litflyer.webp"
-                      alt="LIT — Leadership Development Series for Nurses & Midwives. 27–29 August 2026, virtual, 1:00–3:30 PM GMT daily."
+                      src={upcomingFlyer.src}
+                      alt={upcomingFlyer.alt}
                       width={762}
                       height={1080}
                       className="w-full h-auto"

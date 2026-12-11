@@ -1,6 +1,7 @@
 import { Resend } from 'resend'
 import { writeClient } from '@/app/lib/sanity'
 import { verifyTransaction } from '@/app/lib/paystack'
+import { CURRENT_LIT_EDITION } from '@/app/lib/litEdition'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 
@@ -63,7 +64,7 @@ export async function sendLitRegistrationEmails(doc: LitRegistrationDocument): P
           </div>
           <div style="padding: 28px; background-color: #f9fafb;">
             <p style="color: #18181b; font-size: 16px; margin-top: 0;">
-              <strong>${escapeHtml(name)}</strong> has completed registration.
+              <strong>${escapeHtml(name)}</strong> has completed registration for ${escapeHtml(CURRENT_LIT_EDITION.title)} (${escapeHtml(CURRENT_LIT_EDITION.dates)}).
             </p>
             <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
               <tr><td style="padding: 10px 0; border-bottom: 1px solid #e4e4e7; color: #71717a; width: 200px;">Email</td><td style="padding: 10px 0; border-bottom: 1px solid #e4e4e7; color: #18181b;">${escapeHtml(doc.email)}</td></tr>
@@ -95,7 +96,7 @@ export async function sendLitRegistrationEmails(doc: LitRegistrationDocument): P
           <div style="padding: 32px; background-color: #f9fafb;">
             <h2 style="color: #18181b; margin-top: 0;">Hello ${escapeHtml(name)},</h2>
             <p style="color: #52525b; line-height: 1.6;">
-              Your registration for <strong>LIT — the Leadership Development Series for Nurses &amp; Midwives</strong> is confirmed.
+              Your registration for <strong>LIT — ${escapeHtml(CURRENT_LIT_EDITION.title)}</strong> (${escapeHtml(CURRENT_LIT_EDITION.dates)}) is confirmed.
             </p>
             ${paidLine}
             <p style="color: #52525b; line-height: 1.6;">

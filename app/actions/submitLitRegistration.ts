@@ -8,6 +8,7 @@ import { AGE_RANGES, PROFESSIONS, LEADERSHIP_AREAS, YES_NO } from '@/app/lib/lit
 import { isValidEmail, normalizeEmail } from '@/app/lib/email'
 import { isValidPhone, PHONE_ERROR_MESSAGE } from '@/app/lib/phone'
 import { isValidCountry } from '@/app/lib/countries'
+import { CURRENT_LIT_EDITION } from '@/app/lib/litEdition'
 
 export interface LitRegistrationData {
   fullName: string
@@ -54,7 +55,7 @@ const REQUIRED_FIELDS: Array<{ key: keyof LitRegistrationData; label: string }> 
   { key: 'inLeadershipRole', label: 'Current leadership role' },
   { key: 'previousLeadershipTraining', label: 'Previous leadership training' },
   { key: 'reasonForJoining', label: 'Reason for joining' },
-  { key: 'leadershipArea', label: 'Leadership area to develop' },
+  { key: 'leadershipArea', label: 'Focus area to strengthen' },
   { key: 'biggestChallenge', label: 'Biggest leadership challenge' },
   { key: 'hopeToGain', label: 'What you hope to gain' },
   { key: 'canAttendAllSessions', label: 'Session availability' },
@@ -69,7 +70,7 @@ const CHOICE_FIELDS: Array<{
 }> = [
   { key: 'ageRange', label: 'age range', allowed: AGE_RANGES },
   { key: 'profession', label: 'profession', allowed: PROFESSIONS },
-  { key: 'leadershipArea', label: 'leadership area', allowed: LEADERSHIP_AREAS },
+  { key: 'leadershipArea', label: 'focus area', allowed: LEADERSHIP_AREAS },
   { key: 'inLeadershipRole', label: 'current leadership role', allowed: YES_NO },
   {
     key: 'previousLeadershipTraining',
@@ -181,17 +182,19 @@ export async function submitLitRegistration(
     const chargeAmount = Math.round(feeUsd * usdToGhs * 100) / 100
     const currency = DEFAULT_CURRENCY
 
-    // Block only registrations that actually completed; a pending or failed
-    // payment should be able to try again.
+    // Block only registrations that actually completed for this edition; a
+    // pending or failed payment should be able to try again, and past
+    // participants must be able to join a new edition.
+    const edition = CURRENT_LIT_EDITION.id
     const existing = await client.fetch<{ _id: string; paymentStatus?: string } | null>(
-      `*[_type == "litRegistration" && email == $email && paymentStatus in ["paid", "not_required"]][0]{_id, paymentStatus}`,
-      { email }
+      `*[_type == "litRegistration" && edition == $edition && email == $email && paymentStatus in ["paid", "not_required"]][0]{_id, paymentStatus}`,
+      { email, edition }
     )
 
     if (existing) {
       return {
         success: false,
-        message: 'This email address is already registered for LIT. Please check your inbox for your confirmation.',
+        message: 'This email address is already registered for this edition of LIT. Please check your inbox for your confirmation.',
       }
     }
 
@@ -199,6 +202,7 @@ export async function submitLitRegistration(
 
     const created = await writeClient.create({
       _type: 'litRegistration',
+      edition,
       fullName: formData.fullName.trim(),
       email,
       ageRange: formData.ageRange,
@@ -259,6 +263,7 @@ export async function submitLitRegistration(
         callbackUrl: `${baseUrl}/programs/lit/payment-success?ref=${encodeURIComponent(reference)}`,
         metadata: {
           programme: 'LIT',
+          edition,
           registrationId: created._id,
           displayAmountUsd: feeUsd,
           usdToGhsRate: usdToGhs,

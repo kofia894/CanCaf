@@ -12,6 +12,8 @@ import {
   settingsFetchOptions,
   SiteSettings,
 } from "@/app/lib/sanity";
+import { CURRENT_LIT_EDITION } from "@/app/lib/litEdition";
+import { resolveLitFlyer } from "@/app/lib/litFlyer";
 
 export const metadata: Metadata = {
   title: "CanCAF - Strengthening Cancer Care",
@@ -33,12 +35,20 @@ export default async function Home() {
     {},
     settingsFetchOptions
   );
+  const litFlyer = resolveLitFlyer();
 
   return (
     <div className="min-h-screen bg-white">
       {/* Hero section - full bleed, navbar overlays on top */}
-      {/* Unset in Sanity reads as open, matching /programs/lit and the server action */}
-      <Hero showUpcomingFlyer={settings?.litRegistrationOpen !== false} />
+      {/* Unset in Sanity reads as open, matching /programs/lit and the server action.
+          Shown only once the current edition's flyer is in /public. */}
+      <Hero
+        upcomingFlyer={
+          settings?.litRegistrationOpen !== false && litFlyer
+            ? { src: litFlyer, alt: CURRENT_LIT_EDITION.flyerAlt }
+            : null
+        }
+      />
 
       {/* News Section */}
       <HomeNewsSection news={news} />

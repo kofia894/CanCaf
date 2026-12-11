@@ -1,8 +1,14 @@
 import {defineField, defineType} from 'sanity'
 
 /**
- * LIT — Leadership Development Series for Nurses & Midwives
- * Participant registration submissions.
+ * LIT — Lead, Influence & Transform
+ * Participant registration submissions, across all editions.
+ *
+ * Edition 1 (Aug 2026): Leadership Development Series for Nurses & Midwives.
+ *   These records predate the `edition` field and have it unset.
+ * Edition 2 (Dec 2026, `lit-2026-12`): Leading Trust in the Age of Health Data & AI.
+ *
+ * Option lists keep every edition's values so older records stay valid.
  *
  * Field order mirrors the registration form in
  * app/components/LITRegistrationForm.tsx.
@@ -18,6 +24,18 @@ export const litRegistrationType = defineType({
     {name: 'meta', title: 'Submission'},
   ],
   fields: [
+    defineField({
+      name: 'edition',
+      title: 'Edition',
+      type: 'string',
+      group: 'meta',
+      readOnly: true,
+      description:
+        'Which LIT edition this registration is for. Empty means edition 1 (August 2026, Nurses & Midwives).',
+      options: {
+        list: [{title: 'Edition 2 — Health Data & AI (Dec 2026)', value: 'lit-2026-12'}],
+      },
+    }),
     // 1
     defineField({
       name: 'fullName',
@@ -79,6 +97,12 @@ export const litRegistrationType = defineType({
         list: [
           {title: 'Nurse', value: 'Nurse'},
           {title: 'Midwife', value: 'Midwife'},
+          {title: 'Doctor', value: 'Doctor'},
+          {title: 'Pharmacist', value: 'Pharmacist'},
+          {title: 'Allied Health Professional', value: 'Allied Health Professional'},
+          {title: 'Healthcare Administrator', value: 'Healthcare Administrator'},
+          {title: 'Health Informatics Specialist', value: 'Health Informatics Specialist'},
+          {title: 'Policymaker', value: 'Policymaker'},
           {title: 'Other', value: 'Other'},
         ],
       },
@@ -165,7 +189,7 @@ export const litRegistrationType = defineType({
     // 14
     defineField({
       name: 'leadershipArea',
-      title: 'Leadership area to develop',
+      title: 'Leadership / focus area to develop',
       type: 'string',
       group: 'leadership',
       options: {
@@ -175,6 +199,13 @@ export const litRegistrationType = defineType({
           {title: 'Team leadership', value: 'Team leadership'},
           {title: 'Change & quality improvement', value: 'Change & quality improvement'},
           {title: 'Strategic leadership', value: 'Strategic leadership'},
+          // Edition 2 — health data & AI
+          {title: 'Health data privacy & protection', value: 'Health data privacy & protection'},
+          {title: 'Health data security & breach response', value: 'Health data security & breach response'},
+          {title: 'Ethical & responsible AI', value: 'Ethical & responsible AI'},
+          {title: 'AI risk, bias & patient safety', value: 'AI risk, bias & patient safety'},
+          {title: 'Data & AI governance structures', value: 'Data & AI governance structures'},
+          {title: 'Governance policies & implementation', value: 'Governance policies & implementation'},
           {title: 'Other', value: 'Other'},
         ],
       },
@@ -354,13 +385,14 @@ export const litRegistrationType = defineType({
       subtitle: 'email',
       country: 'country',
       paymentStatus: 'paymentStatus',
+      edition: 'edition',
     },
-    prepare({title, subtitle, country, paymentStatus}) {
+    prepare({title, subtitle, country, paymentStatus, edition}) {
       const marker =
         paymentStatus === 'paid' ? '✅' : paymentStatus === 'failed' ? '❌' : paymentStatus === 'pending' ? '⏳' : ''
       return {
         title: [marker, title].filter(Boolean).join(' '),
-        subtitle: country ? `${subtitle} · ${country}` : subtitle,
+        subtitle: [edition || 'Ed. 1', subtitle, country].filter(Boolean).join(' · '),
       }
     },
   },

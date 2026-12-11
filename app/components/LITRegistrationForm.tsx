@@ -64,7 +64,7 @@ const STEP_REQUIRED: Record<number, Array<{ key: keyof LitRegistrationData; labe
     { key: 'inLeadershipRole', label: 'Current leadership role' },
     { key: 'previousLeadershipTraining', label: 'Previous leadership training' },
     { key: 'reasonForJoining', label: 'Main reason for joining' },
-    { key: 'leadershipArea', label: 'Leadership area to develop' },
+    { key: 'leadershipArea', label: 'Focus area to strengthen' },
     { key: 'biggestChallenge', label: 'Biggest leadership challenge' },
     { key: 'hopeToGain', label: 'What you hope to gain' },
   ],
@@ -687,7 +687,7 @@ export default function LITRegistrationForm() {
                 <div className="grid sm:grid-cols-2 gap-6">
                   <div>
                     <label htmlFor="leadershipArea" className={labelClass}>
-                      Which leadership area would you most like to develop?{' '}
+                      Which focus area would you most like to strengthen?{' '}
                       <span className="text-red-500">*</span>
                     </label>
                     <select

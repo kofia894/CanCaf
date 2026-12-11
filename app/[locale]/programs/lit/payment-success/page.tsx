@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
 import { Link } from '@/i18n/routing'
 import { confirmLitRegistrationPayment } from '@/app/lib/litRegistration'
+import { CURRENT_LIT_EDITION } from '@/app/lib/litEdition'
 
 export const metadata: Metadata = {
   title: 'LIT Registration Confirmed',
@@ -53,7 +54,7 @@ export default async function LITPaymentSuccessPage({
 
               <p className="text-zinc-600 leading-relaxed mb-6">
                 {name ? `Thank you, ${name}. ` : ''}Your payment was successful and your place on
-                the Leadership Development Series is confirmed. We&apos;ve sent a confirmation to
+                LIT — {CURRENT_LIT_EDITION.title} ({CURRENT_LIT_EDITION.dates}) is confirmed. We&apos;ve sent a confirmation to
                 your email and will follow up with session details and joining instructions.
               </p>
 

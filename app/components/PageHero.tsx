@@ -16,6 +16,8 @@ interface PageHeroProps {
   title: string
   subtitle?: string
   backgroundImage?: string
+  /** Optional actions (e.g. a call-to-action button) shown under the subtitle. */
+  children?: React.ReactNode
 }
 
 export default function PageHero({
@@ -23,6 +25,7 @@ export default function PageHero({
   title,
   subtitle,
   backgroundImage = '/home/hero.webp',
+  children,
 }: PageHeroProps) {
   return (
     <section className="relative min-h-[60vh] w-full bg-zinc-900 pt-[132px]">
@@ -71,6 +74,17 @@ export default function PageHero({
             >
               {subtitle}
             </motion.p>
+          )}
+
+          {children && (
+            <motion.div
+              className="mt-8"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, ease: 'easeOut', delay: 0.3 }}
+            >
+              {children}
+            </motion.div>
           )}
         </div>
       </div>

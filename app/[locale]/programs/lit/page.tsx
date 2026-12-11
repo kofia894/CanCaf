@@ -1,5 +1,3 @@
-import { existsSync } from 'node:fs'
-import path from 'node:path'
 import { Metadata } from 'next'
 import {
   client,
@@ -7,51 +5,41 @@ import {
   settingsFetchOptions,
   SiteSettings,
 } from '@/app/lib/sanity'
+import { CURRENT_LIT_EDITION as EDITION } from '@/app/lib/litEdition'
+import { resolveLitFlyer } from '@/app/lib/litFlyer'
 import LITClient from './LITClient'
 
-export const metadata: Metadata = {
-  title: 'LIT - Leadership Development Series for Nurses & Midwives',
-  description:
-    'Register for LIT, the CanCAF Leadership Development Series for Nurses & Midwives. 27-29 August 2026, virtual, 1:00-3:30 PM GMT daily. CPD accredited.',
-  keywords: [
-    'LIT',
-    'leadership development',
-    'nurses',
-    'midwives',
-    'nursing leadership Africa',
-    'CanCAF programme',
-    'Lead Influence Transform',
-    'CPD accredited nursing Ghana',
-    'Aster Guardians Global Nursing Award',
-  ],
-  openGraph: {
-    title: 'LIT - Leadership Development Series for Nurses & Midwives',
-    description:
-      'Lead. Influence. Transform. 27-29 August 2026, virtual. CPD accredited. Registration is now open.',
-    images: ['/litflyer.webp'],
-  },
-}
+const DESCRIPTION = `${EDITION.title} — a three-day CanCAF LIT leadership training programme on health data privacy, AI governance and responsible digital transformation in healthcare. ${EDITION.dates}.`
 
-/**
- * Programme flyer at public/litflyer.webp. The lookup is kept so replacing the
- * artwork with a .png/.jpg still works, and so a missing file degrades to a
- * full-width form rather than a broken image.
- */
-const FLYER_CANDIDATES = ['/litflyer.webp', '/litflyer.png', '/litflyer.jpg']
-
-function resolveFlyer(): string | null {
-  return (
-    FLYER_CANDIDATES.find((candidate) =>
-      existsSync(path.join(process.cwd(), 'public', candidate.replace(/^\//, '')))
-    ) ?? null
-  )
+export function generateMetadata(): Metadata {
+  const flyer = resolveLitFlyer()
+  return {
+    title: `LIT - ${EDITION.title}`,
+    description: DESCRIPTION,
+    keywords: [
+      'LIT',
+      'Lead Influence Transform',
+      'health data privacy',
+      'health data protection',
+      'AI governance healthcare',
+      'responsible AI in health',
+      'digital health leadership',
+      'CanCAF programme',
+      'health professionals training Africa',
+    ],
+    openGraph: {
+      title: `LIT - ${EDITION.title}`,
+      description: `${EDITION.tagline} ${EDITION.dates}. Registration is now open.`,
+      ...(flyer ? { images: [flyer] } : {}),
+    },
+  }
 }
 
 /**
  * LIT Programme Page
  *
- * Leadership Development Series for Nurses & Midwives — Lead · Influence · Transform.
- * The current open programme: flyer plus registration form, one page.
+ * Lead, Influence & Transform — the current edition (see app/lib/litEdition.ts)
+ * with its registration form, on one page.
  *
  * Fee and open/closed state come from Sanity site settings, so the team can
  * change the price or close registration without a deploy. A fee of 0 means
@@ -64,11 +52,19 @@ export default async function LITPage() {
     settingsFetchOptions
   )
 
+  const feeUsd = settings?.litRegistrationFee ?? 0
+  const rate = settings?.litUsdToGhsRate ?? 0
+  // Same rounding as the server action, so the quoted cedi price is exactly
+  // what Paystack charges. Null when the rate isn't set (registration then
+  // refuses to charge, so there's nothing honest to quote).
+  const feeGhs = feeUsd > 0 && rate > 0 ? Math.round(feeUsd * rate * 100) / 100 : null
+
   return (
     <LITClient
-      flyerSrc={resolveFlyer()}
+      flyerSrc={resolveLitFlyer()}
       registrationOpen={settings?.litRegistrationOpen ?? true}
-      feeUsd={settings?.litRegistrationFee ?? 0}
+      feeUsd={feeUsd}
+      feeGhs={feeGhs}
     />
   )
 }

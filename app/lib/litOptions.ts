@@ -18,14 +18,28 @@ export const AGE_RANGES = [
   '55 and above',
 ] as const
 
-export const PROFESSIONS = ['Nurse', 'Midwife', 'Other'] as const
+// Edition 2 (health data & AI) opened LIT to all health professionals.
+// The Sanity schema keeps edition 1's values too so older records stay valid.
+export const PROFESSIONS = [
+  'Nurse',
+  'Midwife',
+  'Doctor',
+  'Pharmacist',
+  'Allied Health Professional',
+  'Healthcare Administrator',
+  'Health Informatics Specialist',
+  'Policymaker',
+  'Other',
+] as const
 
+/** Focus areas for the current edition; stored in the `leadershipArea` field. */
 export const LEADERSHIP_AREAS = [
-  'Self-leadership',
-  'Communication & influence',
-  'Team leadership',
-  'Change & quality improvement',
-  'Strategic leadership',
+  'Health data privacy & protection',
+  'Health data security & breach response',
+  'Ethical & responsible AI',
+  'AI risk, bias & patient safety',
+  'Data & AI governance structures',
+  'Governance policies & implementation',
   'Other',
 ] as const
 

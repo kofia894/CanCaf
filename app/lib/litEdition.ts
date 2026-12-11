@@ -1,0 +1,119 @@
+/**
+ * The LIT edition currently being promoted and registered for.
+ *
+ * LIT runs as a series of editions under one name and one /programs/lit URL.
+ * Everything edition-specific (theme, dates, agenda, audience, flyer) lives
+ * here, so starting the next edition is a matter of editing this file, adding
+ * its flyer to /public, and flipping `litRegistrationOpen` in Sanity.
+ *
+ * `id` is stamped on every registration. Duplicate-email checks are scoped to
+ * it, so someone who attended an earlier edition can register again. Use a new
+ * id for every edition. Registrations from edition 1 (Aug 2026) predate this
+ * field and have no `edition` set.
+ */
+
+export interface LitDay {
+  /** ISO date, used for the weekday and day-of-month on the agenda. */
+  isoDate: string
+  date: string
+  title: string
+  topics: string[]
+}
+
+export interface LitEdition {
+  id: string
+  number: number
+  /** Edition theme, shown as the main title. */
+  title: string
+  tagline: string
+  /** Display date range, e.g. "16 – 18 December 2026". */
+  dates: string
+  /** Last day of the programme, ISO. Used for structured data / sitemap only. */
+  startDate: string
+  endDate: string
+  about: string[]
+  purpose: string
+  days: LitDay[]
+  audience: string[]
+  callToAction: string
+  /**
+   * Flyer filename candidates in /public, first match wins. Leave the file out
+   * until the artwork is final; pages fall back to a text layout without it.
+   */
+  flyerCandidates: string[]
+  flyerAlt: string
+}
+
+export const LIT_PROGRAMME_NAME = 'Lead, Influence & Transform (LIT)'
+export const LIT_MOTTO = 'Lead · Influence · Transform'
+
+export const CURRENT_LIT_EDITION: LitEdition = {
+  id: 'lit-2026-12',
+  number: 2,
+  title: 'Leading Trust in the Age of Health Data & AI',
+  tagline: 'Protecting Data. Governing AI. Transforming Healthcare Responsibly.',
+  dates: '16 – 18 December 2026',
+  startDate: '2026-12-16',
+  endDate: '2026-12-18',
+  about: [
+    'The growing use of health data and Artificial Intelligence (AI) is transforming healthcare delivery, creating new opportunities as well as responsibilities. Health professionals need the knowledge and leadership skills to protect sensitive health information, govern AI responsibly and build trust in digital healthcare.',
+    'CanCAF invites health professionals to its three-day LIT Leadership Training Programme to explore the principles and practical application of responsible health data and AI governance.',
+  ],
+  purpose:
+    'To equip health professionals with the knowledge, leadership perspectives and practical tools to safeguard health data, promote ethical and responsible AI adoption, manage emerging risks and drive trusted digital transformation in healthcare.',
+  days: [
+    {
+      isoDate: '2026-12-16',
+      date: '16 December 2026',
+      title: 'Health Data Privacy and Protection',
+      topics: [
+        'Principles of health data privacy and confidentiality',
+        'Patient rights, consent and lawful processing of health information',
+        'Data protection responsibilities and regulatory compliance',
+        'Health data security, breach prevention and response',
+        'Practical approaches to protecting patient information',
+      ],
+    },
+    {
+      isoDate: '2026-12-17',
+      date: '17 December 2026',
+      title: 'Governing Artificial Intelligence in Health',
+      topics: [
+        'Understanding AI applications in healthcare',
+        'Ethical and responsible AI principles',
+        'AI risks, algorithmic bias and patient safety',
+        'Transparency, accountability and human oversight',
+        'AI governance frameworks and institutional readiness',
+      ],
+    },
+    {
+      isoDate: '2026-12-18',
+      date: '18 December 2026',
+      title: 'Operationalizing Responsible Data and AI Governance',
+      topics: [
+        'Establishing effective data and AI governance structures',
+        'Institutional roles, responsibilities and accountability',
+        'Data quality, security and responsible use',
+        'AI risk assessment, monitoring and assurance',
+        'Developing governance policies, controls and implementation roadmaps',
+      ],
+    },
+  ],
+  audience: [
+    'Nurses',
+    'Midwives',
+    'Doctors',
+    'Pharmacists',
+    'Allied Health Professionals',
+    'Healthcare Administrators',
+    'Health Informatics Specialists',
+    'Policymakers',
+  ],
+  callToAction:
+    'Join CanCAF in building a healthcare environment where data is protected, AI is responsibly governed and innovation strengthens trust and patient care.',
+  // Edition 1 used /litflyer.webp — deliberately not listed, so the old
+  // artwork can't appear against the new dates
+  flyerCandidates: ['/lit2flyer.webp', '/lit2flyer.png', '/lit2flyer.jpg'],
+  flyerAlt:
+    'LIT — Leading Trust in the Age of Health Data & AI. 16–18 December 2026. Organised by CanCAF.',
+}

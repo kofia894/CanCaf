@@ -2,15 +2,23 @@ import Image from 'next/image'
 import { getTranslations } from 'next-intl/server'
 import { Link } from '@/i18n/routing'
 import PageHero from '../../components/PageHero'
+import {
+  client,
+  SITE_SETTINGS_QUERY,
+  settingsFetchOptions,
+  SiteSettings,
+} from '@/app/lib/sanity'
+import { CURRENT_LIT_EDITION as LIT_EDITION } from '@/app/lib/litEdition'
+import { resolveLitFlyer } from '@/app/lib/litFlyer'
 
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: 'Programs',
-  description: 'Explore CanCAF programmes focused on cancer care capacity building — including the LIT Leadership Development Series for Nurses & Midwives, now open for registration.',
+  description: 'Explore CanCAF programmes focused on cancer care capacity building — including LIT: Leading Trust in the Age of Health Data & AI (16–18 December 2026).',
   openGraph: {
     title: 'Programs - CanCAF',
-    description: 'Our upcoming and past programmes, including the LIT Leadership Development Series for Nurses & Midwives and the CGCP-ON Africa certificate programme.',
+    description: 'Our upcoming and past programmes, including LIT: Leading Trust in the Age of Health Data & AI and the CGCP-ON Africa certificate programme.',
     images: ['/home/capacitybuilding.webp'],
   },
 }
@@ -18,6 +26,16 @@ export const metadata: Metadata = {
 export default async function ProgramsPage() {
   const t = await getTranslations('programs')
   const tCgcp = await getTranslations('cgcpOnAfrica')
+
+  // Same toggle that gates /programs/lit and the home hero, so this card can't
+  // advertise a programme that is no longer accepting registrations
+  const settings = await client.fetch<SiteSettings | null>(
+    SITE_SETTINGS_QUERY,
+    {},
+    settingsFetchOptions
+  )
+  const registrationOpen = settings?.litRegistrationOpen !== false
+  const litFlyer = resolveLitFlyer()
 
   const programs = [
     {
@@ -57,6 +75,35 @@ export default async function ProgramsPage() {
     },
   ]
 
+  const PAST_PROGRAMMES: Array<{
+    title: string
+    subtitle: string
+    description: string
+    tags: string[]
+    image: string
+    imagePosition: string
+    href?: string
+  }> = [
+    {
+      title: 'LIT edition 1',
+      subtitle: 'Leadership Development Series for Nurses & Midwives',
+      description:
+        'Develop the leader within. Influence others. Transform healthcare. A CPD-accredited series led by the 2025 Aster Guardians Global Nursing Award winner, Mrs. Naomi Oyoe Ohene Oti.',
+      tags: ['27 – 29 August 2026', 'Virtual'],
+      image: '/litflyer.webp',
+      imagePosition: 'object-top',
+    },
+    {
+      title: 'CGCP-ON Africa',
+      subtitle: 'Cancer Genetic Counselling Certificate Programme for Oncology Nurses',
+      description: t('flagshipBrief'),
+      tags: [tCgcp('flagshipProgramme'), 'April – June 2026'],
+      image: '/home/capacitybuilding.webp',
+      imagePosition: 'object-center',
+      href: '/programs/cgcp-on-africa',
+    },
+  ]
+
   return (
     <div>
       <PageHero
@@ -64,279 +111,248 @@ export default async function ProgramsPage() {
         title={t('title')}
         subtitle={t('subtitle')}
         backgroundImage="/home/capacitybuilding.webp"
-      />
+      >
+        {/* Register CTA above the fold while LIT is open */}
+        {registrationOpen && (
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+            <Link
+              href="/programs/lit#register"
+              className="inline-flex items-center gap-2.5 pl-7 pr-6 py-4 bg-[#F59E0B] text-zinc-950 rounded-full text-base font-semibold shadow-lg motion-fast hover:bg-[#FBBF24] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2"
+            >
+              Register for LIT
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2} aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+              </svg>
+            </Link>
+            <span className="text-white/80 text-sm">
+              {LIT_EDITION.title}, {LIT_EDITION.dates}
+            </span>
+          </div>
+        )}
+      </PageHero>
 
       {/* ============================================================
-          UPCOMING PROGRAMME — LIT (open for registration)
+          FEATURED — current LIT edition
           ============================================================ */}
-      <section className="py-16 md:py-24 bg-white">
+      <section className="py-20 md:py-28 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Section Header */}
-          <div className="text-center mb-12">
-            <div className="flex items-center justify-center gap-2 mb-4">
-              <span className="relative flex h-2.5 w-2.5">
-                <span className="absolute inline-flex h-full w-full rounded-full bg-[#F59E0B] opacity-75 animate-ping"></span>
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#F59E0B]"></span>
-              </span>
-              <span className="text-base font-medium text-zinc-600">Upcoming Programme</span>
-            </div>
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-zinc-900 font-[family-name:var(--font-montserrat)] leading-tight mb-4">
-              LIT
-            </h2>
-            <p className="text-xl text-zinc-600 max-w-3xl mx-auto">
-              Leadership Development Series for Nurses &amp; Midwives
-            </p>
-            <p className="mt-3 text-base font-medium text-[#0F766E] tracking-[0.2em] uppercase">
-              Lead · Influence · Transform
-            </p>
-          </div>
+          <h2 className="font-[family-name:var(--font-montserrat)] text-3xl md:text-[2.5rem] font-bold tracking-[-0.02em] leading-[1.1] text-zinc-900 mb-10">
+            {registrationOpen ? 'Upcoming programme' : 'Latest programme'}
+          </h2>
 
-          {/* Programme Card */}
-          <Link href="/programs/lit" className="block group">
-            <div className="relative rounded-3xl overflow-hidden bg-zinc-900 ring-2 ring-[#F59E0B]/30 group-hover:ring-[#F59E0B]/60 motion-fast">
-              {/* Background Image */}
-              <div className="absolute inset-0">
-                <Image
-                  src="/litflyer.webp"
-                  alt="LIT Leadership Development Series for Nurses & Midwives"
-                  fill
-                  className="object-cover object-top opacity-30 group-hover:opacity-40 group-hover:scale-105 motion-slow"
-                />
-                <div className="absolute inset-0 bg-gradient-to-r from-[#0F766E]/90 via-[#0F766E]/70 to-[#0F766E]/50" />
-              </div>
+          <Link
+            href="/programs/lit"
+            className="block group rounded-[2rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-4"
+          >
+            <article className="relative grid lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] rounded-[2rem] overflow-hidden bg-[#10242A] text-white">
+              <div
+                className="absolute inset-0 opacity-30 pointer-events-none"
+                style={{
+                  backgroundImage: 'radial-gradient(rgba(255,255,255,0.22) 1px, transparent 1px)',
+                  backgroundSize: '22px 22px',
+                  maskImage: 'linear-gradient(to left, black, transparent 60%)',
+                  WebkitMaskImage: 'linear-gradient(to left, black, transparent 60%)',
+                }}
+                aria-hidden="true"
+              />
 
               {/* Content */}
-              <div className="relative p-8 md:p-12 lg:p-16">
-                {/* Badges */}
-                <div className="flex flex-wrap items-center gap-3 mb-6">
-                  <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-[#F59E0B] text-white text-sm font-medium rounded-full">
-                    <span className="relative flex h-2 w-2">
-                      <span className="absolute inline-flex h-full w-full rounded-full bg-white opacity-75 animate-ping"></span>
-                      <span className="relative inline-flex h-2 w-2 rounded-full bg-white"></span>
+              <div className="relative p-8 md:p-12 lg:p-14">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-8">
+                  {registrationOpen ? (
+                    <span className="inline-flex items-center gap-2 pl-2.5 pr-3.5 py-1 rounded-full bg-[#F59E0B]/15 text-[#FBBF24] text-sm font-medium ring-1 ring-inset ring-[#F59E0B]/30">
+                      <span className="relative flex h-2 w-2">
+                        <span className="absolute inline-flex h-full w-full rounded-full bg-[#F59E0B] opacity-75 motion-safe:animate-ping"></span>
+                        <span className="relative inline-flex h-2 w-2 rounded-full bg-[#F59E0B]"></span>
+                      </span>
+                      Registration open
                     </span>
-                    Registration Open
-                  </span>
-                  <span className="px-4 py-1.5 bg-white/20 text-white text-sm font-medium rounded-full">
-                    27 – 29 August 2026
-                  </span>
-                  <span className="px-4 py-1.5 bg-white/20 text-white text-sm font-medium rounded-full">
-                    Virtual
+                  ) : (
+                    <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-white/10 text-white/80 text-sm font-medium">
+                      Registration closed
+                    </span>
+                  )}
+                  <span className="text-sm text-white/60">
+                    LIT, edition {LIT_EDITION.number}
                   </span>
                 </div>
 
-                {/* Title */}
-                <h3 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white font-[family-name:var(--font-montserrat)] leading-tight mb-3 max-w-3xl">
-                  Leadership Development Series for Nurses &amp; Midwives
+                <h3 className="font-[family-name:var(--font-montserrat)] text-3xl md:text-5xl font-bold tracking-[-0.03em] leading-[1.02] mb-5 max-w-2xl">
+                  {LIT_EDITION.title}
                 </h3>
-
-                <p className="text-[#F59E0B] font-medium tracking-[0.2em] uppercase text-sm mb-5">
-                  Lead · Influence · Transform
+                <p className="text-lg text-white/80 font-medium mb-3 max-w-xl">{LIT_EDITION.tagline}</p>
+                <p className="text-white/55 leading-relaxed max-w-xl mb-10">
+                  {LIT_EDITION.dates}. A three-day programme for health professionals.
                 </p>
 
-                {/* Brief Description */}
-                <p className="text-white/85 text-lg leading-relaxed max-w-2xl mb-8">
-                  Develop the leader within. Influence others. Transform healthcare. A flagship
-                  leadership initiative of the 2025 Aster Guardians Global Nursing Award winner,
-                  Mrs. Naomi Oyoe Ohene Oti — For CPD Points
-                </p>
-
-                {/* CTA */}
-                <span className="inline-flex items-center gap-3 px-6 py-3 bg-[#F59E0B] text-white rounded-full text-base font-medium group-hover:bg-[#D4A017] motion-fast">
-                  Register Now
-                  <svg className="w-5 h-5 group-hover:translate-x-1 motion-fast" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                <span className="inline-flex items-center gap-2.5 pl-7 pr-6 py-3.5 bg-[#F59E0B] text-zinc-950 rounded-full text-base font-semibold group-hover:bg-[#FBBF24] motion-fast">
+                  {registrationOpen ? 'Register now' : 'View programme'}
+                  <svg className="w-4 h-4 group-hover:translate-x-0.5 motion-fast" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2} aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                   </svg>
                 </span>
               </div>
-            </div>
+
+              {/* Flyer when available, otherwise the three days */}
+              {litFlyer ? (
+                <div className="relative min-h-[340px]">
+                  <Image
+                    src={litFlyer}
+                    alt={LIT_EDITION.flyerAlt}
+                    fill
+                    sizes="(min-width: 1024px) 40vw, 100vw"
+                    className="object-cover object-top"
+                  />
+                </div>
+              ) : (
+                <ol className="relative p-8 md:p-12 lg:p-14 lg:pl-0 flex flex-col justify-center gap-7 border-t lg:border-t-0 border-white/10">
+                  {LIT_EDITION.days.map((day) => (
+                    <li key={day.isoDate} className="flex items-start gap-5">
+                      <span className="font-[family-name:var(--font-montserrat)] text-4xl font-bold tracking-[-0.04em] leading-none w-12 flex-shrink-0">
+                        {day.isoDate.slice(-2)}
+                      </span>
+                      <span className="pt-1 border-l border-white/15 pl-5">
+                        <span className="block text-xs text-white/50 mb-1">Dec</span>
+                        <span className="block font-semibold leading-snug">{day.title}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </article>
           </Link>
         </div>
       </section>
 
       {/* ============================================================
-          PAST PROGRAMMES — CGCP-ON Africa (completed)
+          PAST PROGRAMMES
           ============================================================ */}
-      <section className="py-16 md:py-24 bg-zinc-50 border-t border-zinc-200">
+      <section className="py-20 md:py-28 bg-[#F4F7F7]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Section Header */}
-          <div className="text-center mb-12">
-            <div className="flex items-center justify-center gap-2 mb-4">
-              <span className="w-2 h-2 bg-zinc-400 rounded-full"></span>
-              <span className="text-base font-medium text-zinc-600">Past Programmes</span>
-            </div>
-            <h2 className="text-3xl md:text-4xl font-bold text-zinc-900 font-[family-name:var(--font-montserrat)] leading-tight mb-4">
-              Where We&apos;ve Been
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
+            <h2 className="font-[family-name:var(--font-montserrat)] text-3xl md:text-[2.5rem] font-bold tracking-[-0.02em] leading-[1.1] text-zinc-900">
+              Past programmes
             </h2>
-            <p className="text-lg text-zinc-600 max-w-2xl mx-auto">
-              Programmes that have completed their cohort. Applications for these are closed.
+            <p className="text-zinc-600 max-w-md">
+              Programmes that have completed their cohort.
             </p>
           </div>
 
-          {/* CGCP-ON Africa — Past Programme Card */}
-          <Link href="/programs/cgcp-on-africa" className="block group">
-            <div className="bg-white rounded-3xl border border-zinc-200 overflow-hidden flex flex-col md:flex-row group-hover:border-zinc-300 group-hover:shadow-lg motion-all">
-              {/* Image */}
-              <div className="relative w-full md:w-[340px] lg:w-[420px] flex-shrink-0 aspect-[16/10] md:aspect-auto md:min-h-[280px]">
-                <Image
-                  src="/home/capacitybuilding.webp"
-                  alt="CGCP-ON Africa Programme"
-                  fill
-                  className="object-cover grayscale opacity-80 group-hover:grayscale-0 group-hover:opacity-100 motion-slow"
-                />
-                <div className="absolute inset-0 bg-zinc-900/20" />
-                {/* Completed Badge */}
-                <span className="absolute top-4 left-4 inline-flex items-center gap-2 px-3 py-1.5 bg-zinc-900/80 backdrop-blur-sm text-white text-xs font-medium rounded-full">
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  Completed
-                </span>
-              </div>
-
-              {/* Content */}
-              <div className="flex-1 p-6 md:p-8 lg:p-10 flex flex-col justify-center">
-                <div className="flex flex-wrap items-center gap-2 mb-4">
-                  <span className="px-3 py-1 bg-zinc-100 text-zinc-600 text-xs font-medium rounded-full">
-                    {tCgcp('flagshipProgramme')}
-                  </span>
-                  <span className="px-3 py-1 bg-red-50 text-red-600 text-xs font-medium rounded-full border border-red-100">
-                    Applications Closed
-                  </span>
-                  <span className="px-3 py-1 bg-zinc-100 text-zinc-600 text-xs font-medium rounded-full">
-                    April – June 2026
-                  </span>
-                </div>
-
-                <h3 className="text-2xl md:text-3xl font-bold text-zinc-900 font-[family-name:var(--font-montserrat)] leading-tight mb-2">
-                  CGCP-ON Africa
-                </h3>
-                <p className="text-zinc-500 mb-4">
-                  Cancer Genetic Counselling Certificate Programme for Oncology Nurses
-                </p>
-
-                <p className="text-zinc-600 leading-relaxed mb-6">
-                  {t('flagshipBrief')}
-                </p>
-
-                {/* Partner logos + CTA */}
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex items-center gap-4">
+          <div className="grid md:grid-cols-2 gap-6">
+            {PAST_PROGRAMMES.map((programme) => {
+              const card = (
+                <article className="h-full flex flex-col bg-white rounded-[1.75rem] ring-1 ring-zinc-200 overflow-hidden">
+                  <div className="relative aspect-[16/9] bg-zinc-100">
                     <Image
-                      src="/CancafLogoRemBg.png"
-                      alt="CanCAF"
-                      width={100}
-                      height={48}
-                      className="w-auto h-9 object-contain opacity-70"
+                      src={programme.image}
+                      alt=""
+                      fill
+                      sizes="(min-width: 768px) 50vw, 100vw"
+                      className={`object-cover ${programme.imagePosition} grayscale-[40%]`}
                     />
-                    <span className="w-px h-8 bg-zinc-200"></span>
-                    <Image
-                      src="/wagmcAlone.png"
-                      alt="WAGMC"
-                      width={100}
-                      height={48}
-                      className="w-auto h-9 object-contain opacity-70"
-                    />
+                    <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/90 backdrop-blur-sm text-zinc-800 text-xs font-medium rounded-full">
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                      Completed
+                    </span>
                   </div>
-
-                  <span className="inline-flex items-center gap-2 text-[#0F766E] font-medium text-sm group-hover:gap-3 motion-fast">
-                    View Programme
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                    </svg>
-                  </span>
+                  <div className="flex-1 flex flex-col p-6 md:p-8">
+                    <div className="flex flex-wrap gap-2 mb-4">
+                      {programme.tags.map((tag) => (
+                        <span key={tag} className="px-3 py-1 bg-zinc-100 text-zinc-600 text-xs font-medium rounded-full">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                    <h3 className="text-2xl font-bold text-zinc-900 font-[family-name:var(--font-montserrat)] leading-tight mb-1">
+                      {programme.title}
+                    </h3>
+                    <p className="text-zinc-500 mb-4">{programme.subtitle}</p>
+                    <p className="text-zinc-600 leading-relaxed mb-6">{programme.description}</p>
+                    {programme.href && (
+                      <span className="mt-auto text-[#0F766E] font-medium text-sm underline underline-offset-4 decoration-[#0F766E]/30 group-hover:decoration-[#0F766E] motion-fast">
+                        View programme
+                      </span>
+                    )}
+                  </div>
+                </article>
+              )
+              return programme.href ? (
+                <Link key={programme.title} href={programme.href} className="block group h-full rounded-[1.75rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-4">
+                  {card}
+                </Link>
+              ) : (
+                <div key={programme.title} className="group h-full">
+                  {card}
                 </div>
-              </div>
-            </div>
-          </Link>
+              )
+            })}
+          </div>
         </div>
       </section>
 
-      {/* Programs Overview Section */}
-      <section className="py-16 md:py-24 bg-zinc-100">
+      {/* ============================================================
+          PROGRAMME AREAS
+          ============================================================ */}
+      <section className="py-20 md:py-28 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Section Header */}
-          <div className="text-center mb-12">
-            <div className="flex items-center justify-center gap-2 mb-4">
-              <span className="w-2 h-2 bg-[#0F766E] rounded-full"></span>
-              <span className="text-base font-medium text-zinc-600">{t('programAreasTag')}</span>
-            </div>
-            <h2 className="text-3xl md:text-4xl font-bold text-zinc-900 font-[family-name:var(--font-montserrat)] leading-tight mb-4">
+          <div className="max-w-2xl mb-12">
+            <h2 className="font-[family-name:var(--font-montserrat)] text-3xl md:text-[2.5rem] font-bold tracking-[-0.02em] leading-[1.1] text-zinc-900 mb-4">
               {t('programAreasTitle')}
             </h2>
-            <p className="text-lg text-zinc-600 max-w-3xl mx-auto">
-              {t('introText')}
-            </p>
+            <p className="text-lg text-zinc-600">{t('introText')}</p>
           </div>
 
-          {/* Programs Grid */}
-          <div className="space-y-6">
-            {programs.map((program) => (
-              <div
+          {/* Six-column track so five cards fill as 3 + 2 with no gap */}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-6 gap-6">
+            {programs.map((program, index) => (
+              <article
                 key={program.key}
-                className="bg-white rounded-2xl p-4 md:p-6 border border-zinc-200 flex flex-col md:flex-row gap-6 md:gap-8"
+                className={`flex flex-col ${
+                  index < 3 ? 'lg:col-span-2' : 'lg:col-span-3'
+                } ${index === programs.length - 1 && programs.length % 2 === 1 ? 'sm:col-span-2 lg:col-span-3' : ''}`}
               >
-                {/* Image */}
-                <div className="w-full md:w-[320px] lg:w-[400px] flex-shrink-0">
-                  <div className="relative aspect-[4/3] rounded-xl overflow-hidden">
-                    <Image
-                      src={program.image}
-                      alt={program.title}
-                      fill
-                      className="object-cover"
-                    />
-                  </div>
+                <div className={`relative aspect-[16/10] rounded-[1.5rem] overflow-hidden ${index >= 3 ? 'lg:aspect-[16/7]' : ''}`}>
+                  <Image
+                    src={program.image}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                    className="object-cover"
+                  />
                 </div>
-
-                {/* Content */}
-                <div className="flex-1 flex flex-col justify-center py-2">
-                  {/* Tag */}
-                  <span className="inline-block w-fit px-3 py-1 bg-[#0F766E]/10 text-[#0F766E] text-sm font-medium rounded-full mb-4">
-                    {program.tag}
-                  </span>
-
-                  {/* Title */}
-                  <h3 className="text-xl md:text-2xl font-semibold text-zinc-900 font-[family-name:var(--font-montserrat)] mb-3">
+                <div className="pt-6 pr-4">
+                  <p className="text-sm font-medium text-[#0F766E] mb-2">{program.tag}</p>
+                  <h3 className="text-xl font-semibold text-zinc-900 font-[family-name:var(--font-montserrat)] mb-3">
                     {program.title}
                   </h3>
-
-                  {/* Description */}
-                  <p className="text-zinc-600 leading-relaxed">
-                    {program.description}
-                  </p>
+                  <p className="text-zinc-600 leading-relaxed">{program.description}</p>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Call to Action Section */}
-      <section className="py-16 md:py-20 bg-[#0F766E]">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-2xl md:text-3xl font-bold text-white font-[family-name:var(--font-montserrat)] mb-4">
-            Interested in Our Programmes?
-          </h2>
-          <p className="text-white/80 text-lg mb-8 max-w-2xl mx-auto">
-            Registration is open for the LIT Leadership Development Series. Get in touch to
-            explore partnership opportunities or learn about future cohorts.
-          </p>
-          <div className="flex flex-wrap justify-center gap-4">
-            <Link
-              href="/programs/lit"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-[#F59E0B] text-white rounded-full text-base font-medium motion-fast hover:bg-[#D4A017] hover:-translate-y-0.5"
-            >
-              Register for LIT
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-              </svg>
-            </Link>
-            <Link
-              href="/contact"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-white/10 backdrop-blur-sm text-white border border-white/30 rounded-full text-base font-medium motion-fast hover:bg-white/20"
-            >
-              {t('partnerWithUs')}
-            </Link>
+      {/* Partnership call to action — LIT is already featured above */}
+      <section className="py-20 md:py-24 bg-[#F4F7F7] border-t border-zinc-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-end md:justify-between gap-8">
+          <div className="max-w-2xl">
+            <h2 className="font-[family-name:var(--font-montserrat)] text-3xl md:text-5xl font-bold tracking-[-0.03em] leading-[1.05] text-zinc-900 mb-5">
+              Build the next programme with us
+            </h2>
+            <p className="text-zinc-600 text-lg leading-relaxed">
+              We partner with health institutions, governments and organisations to train and
+              support the people who deliver cancer care across Africa.
+            </p>
           </div>
+          <Link
+            href="/contact"
+            className="self-start md:self-auto flex-shrink-0 inline-flex items-center px-7 py-4 bg-[#10242A] text-white rounded-full text-base font-semibold motion-fast hover:bg-[#1B3740] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2"
+          >
+            {t('partnerWithUs')}
+          </Link>
         </div>
       </section>
     </div>

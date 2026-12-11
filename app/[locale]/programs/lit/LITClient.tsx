@@ -1,319 +1,499 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import Image from 'next/image'
-import { motion } from 'motion/react'
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react'
 import { Link } from '@/i18n/routing'
 import LITRegistrationForm from '../../../components/LITRegistrationForm'
+import { CURRENT_LIT_EDITION as EDITION, LIT_PROGRAMME_NAME } from '../../../lib/litEdition'
 
 interface LITClientProps {
-  /** Path to the programme flyer in /public, or null if it hasn't been added yet. */
+  /** Path to the current edition's flyer in /public, or null if it hasn't been added yet. */
   flyerSrc: string | null
   registrationOpen: boolean
-  /**
-   * Price shown to participants, in USD. 0 means free — no payment step.
-   * The cedi amount actually charged is worked out server-side and is
-   * deliberately not surfaced here.
-   */
+  /** Price in USD. 0 means free — no payment step. */
   feeUsd: number
+  /**
+   * The cedi amount Paystack will actually charge (fee × internal rate), or
+   * null if no rate is set.
+   */
+  feeGhs: number | null
 }
 
 /**
- * LIT — Leadership Development Series for Nurses & Midwives
- * Lead · Influence · Transform
+ * LIT — Lead, Influence & Transform
  *
- * Deliberately short: a compact header, the programme flyer, and the
- * registration form. Details mirror the flyer artwork in text so they are
- * readable by search engines and screen readers, which cannot read the image.
+ * Reads top to bottom as a decision: what it is (hero + key facts), why it
+ * matters (overview), what's covered (the three-day timeline), whether it's
+ * for me (audience), then how to join (registration). Content comes from
+ * app/lib/litEdition.ts; the form and payment flow are unchanged.
+ *
+ * Colour: deep slate carries the large surfaces, teal is an accent only
+ * (markers, links), gold is reserved for the register action.
  */
 
-/** Programme facts, as printed on the flyer. */
-const KEY_DETAILS = [
-  {
-    label: '27 – 29 August 2026',
-    icon: 'M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5',
-  },
-  {
-    label: '1:00 – 3:30 PM GMT daily',
-    icon: 'M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z',
-  },
-  {
-    label: 'Virtual',
-    icon: 'M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z',
-  },
-  {
-    label: 'CPD accredited',
-    icon: 'M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z',
-  },
-]
+const INK = '#10242A'
 
-const HIGHLIGHTS = [
-  'Lead from where you stand',
-  'Move people, move care',
-  'Build the future ward',
-  'Interactive learning & networking',
-]
+/** "120" for whole amounts, "110.60" otherwise. */
+function formatAmount(value: number): string {
+  return Number.isInteger(value) ? `${value}` : value.toFixed(2)
+}
 
-const AUDIENCE = [
-  'Nurses',
-  'Midwives',
-  'Nurse Managers',
-  'Ward Managers',
-  'Nurse Educators',
-  'Clinical Coordinators',
-  'Emerging Leaders',
-]
+function dayParts(isoDate: string) {
+  const date = new Date(`${isoDate}T12:00:00Z`)
+  return {
+    day: date.getUTCDate(),
+    weekday: date.toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' }),
+    month: date.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }),
+  }
+}
 
-const FACULTY = [
-  {
-    name: 'Dr. Barnabas Yeboah',
-    role: 'Director of Nursing and Midwifery, Ministry of Health, Ghana',
-  },
-  {
-    name: 'Dr. Stacy Bentil',
-    role: 'CEO, Bentil Healthcare Consulting, USA',
-  },
-  {
-    name: 'Dr. Jose Arnold Tariga',
-    role: 'Founder, Bridge and Beyond Advisory LLC, USA',
-  },
-]
+function ArrowRight({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2} aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+    </svg>
+  )
+}
+
+/** Consistent focus ring for links and buttons. */
+const focusRing =
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2'
+const focusOnInk = `${focusRing} focus-visible:ring-offset-[#10242A]`
+
+const headingClass =
+  'font-[family-name:var(--font-montserrat)] text-3xl md:text-[2.5rem] font-bold tracking-[-0.02em] leading-[1.1] text-zinc-900'
 
 export default function LITClient({
   flyerSrc,
   registrationOpen,
   feeUsd,
+  feeGhs,
 }: LITClientProps) {
+  const reduceMotion = useReducedMotion()
   const hasFee = feeUsd > 0
-  // Trim a trailing .00 so a whole-dollar price reads as "$25", not "$25.00"
-  const formattedFee = Number.isInteger(feeUsd) ? `$${feeUsd}` : `$${feeUsd.toFixed(2)}`
+  const feePrimary = !hasFee
+    ? 'Free'
+    : feeGhs !== null
+      ? `GHS ${formatAmount(feeGhs)}`
+      : `USD ${formatAmount(feeUsd)}`
+  const feeSecondary = hasFee && feeGhs !== null ? `USD ${formatAmount(feeUsd)}` : null
+  const feeInline = feeSecondary ? `${feePrimary} (${feeSecondary})` : feePrimary
+
+  // Mobile register bar: shown once the hero has scrolled away, hidden again
+  // while the registration section is on screen so it never covers the form
+  const [heroVisible, setHeroVisible] = useState(true)
+  const [registerVisible, setRegisterVisible] = useState(false)
+
+  useEffect(() => {
+    const hero = document.getElementById('lit-hero')
+    const register = document.getElementById('register')
+    if (!hero || !register) return
+
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.target === hero) setHeroVisible(entry.isIntersecting)
+        if (entry.target === register) setRegisterVisible(entry.isIntersecting)
+      }
+    })
+    observer.observe(hero)
+    observer.observe(register)
+    return () => observer.disconnect()
+  }, [])
+
+  const showMobileBar = registrationOpen && !heroVisible && !registerVisible
+
+  // The one orchestrated moment: the hero settles in on load
+  const rise = (delay: number) =>
+    reduceMotion
+      ? {}
+      : {
+          initial: { opacity: 0, y: 14 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const, delay },
+        }
+
+  const facts = [
+    { label: 'When', value: EDITION.dates },
+    { label: 'Length', value: `${EDITION.days.length} days` },
+    { label: 'Fee', value: feeInline },
+    { label: 'Open to', value: 'All health professionals' },
+    { label: 'Organised by', value: 'CanCAF' },
+  ]
+
+  const steps = [
+    { title: 'Fill in the form', body: 'Four short steps, about five minutes.' },
+    ...(hasFee ? [{ title: 'Pay securely', body: 'Card or mobile money, through Paystack.' }] : []),
+    { title: 'Check your inbox', body: 'Your confirmation, then joining details before Day 1.' },
+  ]
 
   return (
-    <div className="bg-zinc-50">
+    <div className="bg-white">
       {/* ============================================================
-          COMPACT HEADER
+          HERO
           ============================================================ */}
-      <section className="relative w-full bg-zinc-900 pt-[132px]">
+      <section
+        id="lit-hero"
+        className="relative w-full pt-[132px] overflow-hidden text-white"
+        style={{ backgroundColor: INK }}
+      >
         <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-25"
+          className="absolute inset-0 bg-cover bg-center opacity-[0.18] mix-blend-luminosity"
           style={{ backgroundImage: "url('/home/excelincare.webp')" }}
+          aria-hidden="true"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-zinc-900/60 via-[#0F766E]/40 to-zinc-900/80" />
+        {/* Fine dot field: a quiet nod to data, fading out toward the text */}
+        <div
+          className="absolute inset-0 opacity-40"
+          style={{
+            backgroundImage: 'radial-gradient(rgba(255,255,255,0.22) 1px, transparent 1px)',
+            backgroundSize: '22px 22px',
+            maskImage: 'linear-gradient(to left, black 0%, transparent 65%)',
+            WebkitMaskImage: 'linear-gradient(to left, black 0%, transparent 65%)',
+          }}
+          aria-hidden="true"
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background: `linear-gradient(100deg, ${INK} 35%, rgba(16,36,42,0.75) 70%, rgba(16,36,42,0.55))`,
+          }}
+          aria-hidden="true"
+        />
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: 'easeOut' }}
-            className="max-w-3xl"
-          >
-            {registrationOpen && (
-              <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-[#F59E0B] text-white text-sm font-medium rounded-full mb-5">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full rounded-full bg-white opacity-75 animate-ping"></span>
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-white"></span>
-                </span>
-                Registration Open
-              </span>
-            )}
-
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white font-[family-name:var(--font-montserrat)] leading-[1.05] tracking-tight mb-3">
-              LIT
-            </h1>
-
-            <p className="text-lg md:text-xl text-white/90 font-medium mb-3">
-              Leadership Development Series for Nurses &amp; Midwives
-            </p>
-
-            <p className="text-sm md:text-base text-[#F59E0B] font-medium tracking-[0.25em] uppercase mb-5">
-              Lead · Influence · Transform
-            </p>
-
-            <p className="text-white/75 text-base md:text-lg max-w-2xl mb-7">
-              Develop the leader within. Influence others. Transform healthcare. A flagship
-              leadership initiative of the 2025 Aster Guardians Global Nursing Award winner,
-              Mrs. Naomi Oyoe Ohene Oti.
-            </p>
-
-            {/* Key details */}
-            <div className="flex flex-wrap items-center gap-2.5">
-              {KEY_DETAILS.map((detail) => (
-                <span
-                  key={detail.label}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-sm rounded-full text-white text-sm"
-                >
-                  <svg
-                    className="w-4 h-4 text-[#F59E0B] flex-shrink-0"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    strokeWidth={2}
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" d={detail.icon} />
-                  </svg>
-                  {detail.label}
-                </span>
-              ))}
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ============================================================
-          FLYER + REGISTRATION FORM
-          ============================================================ */}
-      <section className="py-10 md:py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] gap-8 lg:gap-12 items-start">
-            {/* Left column — flyer and programme detail */}
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: 'easeOut', delay: 0.1 }}
-              className="space-y-6"
-            >
-              {flyerSrc && (
-                <div className="relative w-full rounded-2xl overflow-hidden border border-zinc-200 shadow-lg bg-white">
-                  <Image
-                    src={flyerSrc}
-                    alt="LIT — Leadership Development Series for Nurses & Midwives. 27–29 August 2026, virtual, 1:00–3:30 PM GMT daily. CPD accredited."
-                    width={762}
-                    height={1080}
-                    className="w-full h-auto"
-                    priority
-                  />
-                </div>
-              )}
-
-              {/* Programme highlights */}
-              <div className="bg-white rounded-2xl border border-zinc-200 p-6">
-                <h2 className="text-sm font-semibold text-[#0F766E] uppercase tracking-wider mb-4">
-                  Programme Highlights
-                </h2>
-                <ul className="space-y-3">
-                  {HIGHLIGHTS.map((highlight) => (
-                    <li key={highlight} className="flex items-start gap-3">
-                      <svg
-                        className="w-5 h-5 text-[#F59E0B] flex-shrink-0 mt-0.5"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        strokeWidth={2}
-                      >
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                      </svg>
-                      <span className="text-zinc-700">{highlight}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Who should attend */}
-              <div className="bg-white rounded-2xl border border-zinc-200 p-6">
-                <h2 className="text-sm font-semibold text-[#0F766E] uppercase tracking-wider mb-4">
-                  Who Should Attend
-                </h2>
-                <div className="flex flex-wrap gap-2">
-                  {AUDIENCE.map((role) => (
-                    <span
-                      key={role}
-                      className="px-3 py-1.5 bg-[#0F766E]/10 text-[#0F766E] text-sm font-medium rounded-full"
-                    >
-                      {role}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Faculty */}
-              <div className="bg-white rounded-2xl border border-zinc-200 p-6">
-                <h2 className="text-sm font-semibold text-[#0F766E] uppercase tracking-wider mb-4">
-                  Distinguished Faculty
-                </h2>
-                <ul className="space-y-4">
-                  {FACULTY.map((person) => (
-                    <li key={person.name}>
-                      <p className="font-semibold text-zinc-900">{person.name}</p>
-                      <p className="text-sm text-zinc-600 leading-snug">{person.role}</p>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="mt-5 pt-5 border-t border-zinc-200">
-                  <p className="text-xs font-semibold text-[#F59E0B] uppercase tracking-wider mb-2">
-                    Official Launch
-                  </p>
-                  <p className="font-semibold text-zinc-900">Dr. James Avoka Asamani</p>
-                  <p className="text-sm text-zinc-600 leading-snug">
-                    Health Workforce (HWF) Team Lead, World Health Organization (WHO), Africa Region
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Right column — registration */}
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: 'easeOut', delay: 0.15 }}
-              id="register"
-              className={`scroll-mt-32 lg:sticky lg:top-[148px] ${
-                flyerSrc ? '' : 'lg:col-span-2 max-w-3xl mx-auto w-full'
-              }`}
-            >
-              <div className="bg-white rounded-3xl border border-zinc-200 shadow-sm p-6 sm:p-8 md:p-10">
-                <div className="mb-8">
-                  <h2 className="text-2xl md:text-3xl font-bold text-zinc-900 font-[family-name:var(--font-montserrat)] mb-2">
-                    Participant Registration
-                  </h2>
-                  <p className="text-zinc-600">
-                    {registrationOpen
-                      ? 'Complete the form below to register for LIT. It takes about five minutes.'
-                      : 'Registration for this cohort is currently closed.'}
-                  </p>
-
-                  {registrationOpen && hasFee && (
-                    <div className="mt-5 flex items-center gap-3 p-4 bg-[#F59E0B]/10 rounded-xl border border-[#F59E0B]/20">
-                      <div className="w-10 h-10 bg-[#F59E0B] rounded-full flex items-center justify-center flex-shrink-0">
-                        <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                      </div>
-                      <div>
-                        <p className="font-semibold text-zinc-900">
-                          Registration fee: {formattedFee}
-                        </p>
-                        <p className="text-xs text-zinc-600">
-                          Payable securely by card or mobile money after the final step.
-                        </p>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-16 md:pt-20 md:pb-24">
+          <div className="grid lg:grid-cols-[minmax(0,1fr)_320px] gap-12 lg:gap-20 items-end">
+            <div>
+              <motion.div {...rise(0)} className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-8">
                 {registrationOpen ? (
-                  <LITRegistrationForm />
+                  <span className="inline-flex items-center gap-2 pl-2.5 pr-3.5 py-1 rounded-full bg-[#F59E0B]/15 text-[#FBBF24] text-sm font-medium ring-1 ring-inset ring-[#F59E0B]/30">
+                    <span className="relative flex h-2 w-2">
+                      <span className="absolute inline-flex h-full w-full rounded-full bg-[#F59E0B] opacity-75 motion-safe:animate-ping"></span>
+                      <span className="relative inline-flex h-2 w-2 rounded-full bg-[#F59E0B]"></span>
+                    </span>
+                    Registration open
+                  </span>
                 ) : (
-                  <div className="text-center py-6">
-                    <p className="text-zinc-600 mb-6">
-                      Registration is closed for now. Get in touch and we&apos;ll let you know when
-                      the next cohort opens.
-                    </p>
-                    <Link
-                      href="/contact"
-                      className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-[#0F766E] text-white rounded-full text-base font-medium motion-fast hover:bg-[#0D6B64] active:scale-[0.98]"
-                    >
-                      Contact Us
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                      </svg>
-                    </Link>
-                  </div>
+                  <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-white/10 text-white/80 text-sm font-medium">
+                    Registration closed
+                  </span>
                 )}
-              </div>
-            </motion.div>
+                <span className="text-sm text-white/60">
+                  Edition {EDITION.number} of {LIT_PROGRAMME_NAME}
+                </span>
+              </motion.div>
+
+              <motion.h1
+                {...rise(0.08)}
+                className="font-[family-name:var(--font-montserrat)] font-bold tracking-[-0.03em] leading-[0.98] text-[2.6rem] sm:text-6xl lg:text-7xl max-w-4xl mb-7"
+              >
+                {EDITION.title}
+              </motion.h1>
+
+              <motion.p {...rise(0.16)} className="text-lg md:text-xl text-white/85 font-medium max-w-2xl mb-8">
+                {EDITION.tagline}
+              </motion.p>
+
+
+              <motion.div {...rise(0.22)} className="flex flex-wrap items-center gap-x-7 gap-y-4">
+                {registrationOpen ? (
+                  <a
+                    href="#register"
+                    className={`inline-flex items-center gap-2.5 pl-7 pr-6 py-4 bg-[#F59E0B] text-zinc-950 rounded-full text-base font-semibold motion-fast hover:bg-[#FBBF24] active:scale-[0.98] ${focusOnInk}`}
+                  >
+                    Register for {feePrimary}
+                    <ArrowRight />
+                  </a>
+                ) : (
+                  <Link
+                    href="/contact"
+                    className={`inline-flex items-center px-7 py-4 bg-white text-zinc-900 rounded-full text-base font-semibold motion-fast hover:bg-white/90 ${focusOnInk}`}
+                  >
+                    Contact us
+                  </Link>
+                )}
+                <a
+                  href="#programme"
+                  className={`text-base font-medium text-white/80 underline decoration-white/30 underline-offset-[6px] hover:text-white hover:decoration-white motion-fast rounded-sm ${focusOnInk}`}
+                >
+                  See the three days
+                </a>
+              </motion.div>
+
+              <motion.p {...rise(0.3)} className="text-base md:text-lg text-white/60 leading-relaxed max-w-2xl mt-10">
+                {EDITION.about[1]}
+              </motion.p>
+            </div>
+
+            {/* Key facts */}
+            <motion.dl {...rise(0.32)} className="border-t border-white/15 lg:mb-2">
+              {facts.map((fact) => (
+                <div key={fact.label} className="flex items-baseline justify-between gap-6 py-4 border-b border-white/15 last:border-b-0">
+                  <dt className="text-sm text-white/50">{fact.label}</dt>
+                  <dd className="text-right font-medium text-white">{fact.value}</dd>
+                </div>
+              ))}
+            </motion.dl>
           </div>
         </div>
       </section>
+
+      {/* ============================================================
+          OVERVIEW
+          ============================================================ */}
+      <section className="py-20 md:py-28">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div
+            className={`grid gap-12 lg:gap-20 items-start ${
+              flyerSrc ? 'lg:grid-cols-[minmax(0,1fr)_360px]' : 'lg:grid-cols-2'
+            }`}
+          >
+            <div className="max-w-xl">
+              <h2 className={`${headingClass} mb-6`}>
+                Health data and AI are changing care. Leadership has to keep pace.
+              </h2>
+              <p className="text-lg text-zinc-600 leading-[1.75]">{EDITION.about[0]}</p>
+            </div>
+
+            {flyerSrc ? (
+              <div className="space-y-10">
+                <div className="rounded-2xl overflow-hidden ring-1 ring-zinc-200 shadow-[0_30px_60px_-30px_rgba(16,36,42,0.45)]">
+                  <Image src={flyerSrc} alt={EDITION.flyerAlt} width={762} height={1080} className="w-full h-auto" />
+                </div>
+                <PurposeQuote />
+              </div>
+            ) : (
+              <div className="lg:pt-2">
+                <PurposeQuote />
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* ============================================================
+          PROGRAMME — the three days as a timeline
+          ============================================================ */}
+      <section id="programme" className="scroll-mt-32 py-20 md:py-28 bg-[#F4F7F7]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl mb-14 md:mb-20">
+            <h2 className={`${headingClass} mb-4`}>Three days, from principles to practice</h2>
+            <p className="text-lg text-zinc-600 leading-relaxed">
+              Protect the data, govern the AI, then put both to work in your institution. Each day
+              builds on the one before.
+            </p>
+          </div>
+
+          <ol className="relative grid md:grid-cols-3 gap-14 md:gap-10 lg:gap-14">
+            {EDITION.days.map((day, index) => {
+              const { day: dayOfMonth, weekday, month } = dayParts(day.isoDate)
+              return (
+                <li key={day.isoDate} className="relative">
+                  <div className="flex items-end gap-3 mb-6">
+                    <span className="font-[family-name:var(--font-montserrat)] text-7xl md:text-[5.5rem] font-bold tracking-[-0.05em] leading-[0.8] text-zinc-900">
+                      {dayOfMonth}
+                    </span>
+                    <span className="pb-0.5 text-sm leading-tight text-zinc-500">
+                      {month}
+                      <br />
+                      {weekday}
+                    </span>
+                  </div>
+
+                  {/* Marker on the timeline; the rule runs on into the next day */}
+                  <div className="relative flex items-center gap-3 mb-6 h-3">
+                    <span
+                      className={`hidden md:block absolute top-1/2 left-0 h-px bg-zinc-300 ${
+                        index < EDITION.days.length - 1 ? '-right-10 lg:-right-14' : 'right-0'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span className="relative w-3 h-3 rounded-full bg-[#F4F7F7] ring-[3px] ring-[#0F766E]" />
+                    <span className="relative pr-2 bg-[#F4F7F7] text-xs font-semibold text-[#0F766E]">
+                      Day {index + 1}
+                    </span>
+                  </div>
+
+                  <h3 className="font-[family-name:var(--font-montserrat)] text-xl font-bold leading-snug text-zinc-900 mb-5 md:min-h-[3.5rem]">
+                    {day.title}
+                  </h3>
+
+                  <ul className="space-y-3">
+                    {day.topics.map((topic) => (
+                      <li key={topic} className="flex gap-3 text-[0.95rem] text-zinc-700 leading-relaxed">
+                        <span className="mt-[0.6rem] w-1.5 h-1.5 rounded-full bg-zinc-400 flex-shrink-0" />
+                        {topic}
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              )
+            })}
+          </ol>
+        </div>
+      </section>
+
+      {/* ============================================================
+          WHO IT'S FOR
+          ============================================================ */}
+      <section className="py-20 md:py-28">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] gap-10 lg:gap-20">
+            <div className="max-w-md">
+              <h2 className={`${headingClass} mb-5`}>Who it&apos;s for</h2>
+              <p className="text-lg text-zinc-600 leading-relaxed">
+                Anyone involved in healthcare delivery, leadership or digital transformation:
+                clinical, administrative, technical or policy.
+              </p>
+            </div>
+
+            <ul className="flex flex-wrap content-start gap-2.5">
+              {EDITION.audience.map((role) => (
+                <li
+                  key={role}
+                  className="px-4 py-2.5 rounded-full bg-white text-zinc-800 ring-1 ring-inset ring-zinc-200 font-medium"
+                >
+                  {role}
+                </li>
+              ))}
+              <li className="px-4 py-2.5 rounded-full text-zinc-500 border border-dashed border-zinc-300">
+                Other health professionals
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* ============================================================
+          LEAD-IN TO REGISTRATION
+          ============================================================ */}
+      <section className="py-20 md:py-24 text-white" style={{ backgroundColor: INK }}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-end md:justify-between gap-8">
+          <div className="max-w-2xl">
+            <h2 className="font-[family-name:var(--font-montserrat)] text-3xl md:text-5xl font-bold tracking-[-0.03em] leading-[1.05] mb-5">
+              Lead the change. Shape the future.
+            </h2>
+            <p className="text-white/65 text-lg leading-relaxed">{EDITION.callToAction}</p>
+          </div>
+          {registrationOpen && (
+            <a
+              href="#register"
+              className={`self-start md:self-auto flex-shrink-0 inline-flex items-center gap-2.5 pl-7 pr-6 py-4 bg-[#F59E0B] text-zinc-950 rounded-full text-base font-semibold motion-fast hover:bg-[#FBBF24] active:scale-[0.98] ${focusOnInk}`}
+            >
+              Register now
+              <ArrowRight />
+            </a>
+          )}
+        </div>
+      </section>
+
+      {/* ============================================================
+          REGISTRATION
+          ============================================================ */}
+      <section id="register" className="scroll-mt-32 py-20 md:py-28 bg-[#F4F7F7]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {registrationOpen ? (
+            <div className="grid lg:grid-cols-[300px_minmax(0,1fr)] gap-10 lg:gap-16 items-start">
+              <aside className="lg:sticky lg:top-[148px]">
+                <h2 className={`${headingClass} mb-8`}>Register</h2>
+
+                {hasFee && (
+                  <div className="mb-10">
+                    <p className="font-[family-name:var(--font-montserrat)] text-5xl font-bold tracking-[-0.03em] text-zinc-900">
+                      {feePrimary}
+                    </p>
+                    {feeSecondary && (
+                      <p className="mt-2 text-zinc-500">or {feeSecondary}, by card or mobile money</p>
+                    )}
+                  </div>
+                )}
+
+                <ol className="relative space-y-7 before:absolute before:left-[11px] before:top-3 before:bottom-3 before:w-px before:bg-zinc-300">
+                  {steps.map((step, index) => (
+                    <li key={step.title} className="relative flex gap-4">
+                      <span className="relative w-6 h-6 rounded-full bg-[#F4F7F7] ring-1 ring-zinc-400 text-xs font-semibold text-zinc-700 flex items-center justify-center flex-shrink-0">
+                        {index + 1}
+                      </span>
+                      <div>
+                        <p className="font-semibold text-zinc-900 leading-6">{step.title}</p>
+                        <p className="text-sm text-zinc-600">{step.body}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+
+                <p className="mt-10 text-sm text-zinc-500">
+                  Questions before you register?{' '}
+                  <Link
+                    href="/contact"
+                    className="text-[#0F766E] font-medium underline underline-offset-4 decoration-[#0F766E]/30 hover:decoration-[#0F766E]"
+                  >
+                    Contact the team
+                  </Link>
+                </p>
+              </aside>
+
+              <div className="bg-white rounded-[1.75rem] ring-1 ring-zinc-200 shadow-[0_24px_60px_-36px_rgba(16,36,42,0.35)] p-6 sm:p-8 md:p-12">
+                <p className="text-sm text-zinc-500 mb-8">
+                  {EDITION.title}, {EDITION.dates}
+                </p>
+                <LITRegistrationForm />
+              </div>
+            </div>
+          ) : (
+            <div className="max-w-xl">
+              <h2 className={`${headingClass} mb-4`}>Registration is closed</h2>
+              <p className="text-lg text-zinc-600 mb-8">
+                Send us a message and we&apos;ll let you know when registration opens.
+              </p>
+              <Link
+                href="/contact"
+                className={`inline-flex items-center px-7 py-4 bg-zinc-900 text-white rounded-full text-base font-semibold motion-fast hover:bg-zinc-800 ${focusRing}`}
+              >
+                Contact us
+              </Link>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Mobile register bar */}
+      <AnimatePresence>
+        {showMobileBar && (
+          <motion.div
+            initial={reduceMotion ? { opacity: 0 } : { y: '100%' }}
+            animate={reduceMotion ? { opacity: 1 } : { y: 0 }}
+            exit={reduceMotion ? { opacity: 0 } : { y: '100%' }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:hidden fixed inset-x-0 bottom-0 z-40 bg-white/95 backdrop-blur border-t border-zinc-200 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+          >
+            <div className="flex items-center justify-between gap-4 max-w-xl mx-auto">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-zinc-900 truncate">{EDITION.dates}</p>
+                {hasFee && <p className="text-xs text-zinc-500">{feeInline}</p>}
+              </div>
+              <a
+                href="#register"
+                className="inline-flex items-center px-5 py-2.5 bg-[#F59E0B] text-zinc-950 rounded-full text-sm font-semibold flex-shrink-0 active:scale-[0.98]"
+              >
+                Register
+              </a>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
+  )
+}
+
+/** The edition's purpose as a pull quote: gold rule and display type, no fill. */
+function PurposeQuote() {
+  return (
+    <figure className="border-l-[3px] border-[#F59E0B] pl-6 md:pl-8">
+      <figcaption className="text-sm font-semibold text-zinc-500 mb-3">Purpose</figcaption>
+      <blockquote className="font-[family-name:var(--font-montserrat)] text-xl md:text-2xl font-semibold leading-[1.45] tracking-[-0.01em] text-zinc-900">
+        {EDITION.purpose}
+      </blockquote>
+    </figure>
   )
 }
