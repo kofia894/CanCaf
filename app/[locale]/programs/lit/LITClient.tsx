@@ -114,7 +114,7 @@ export default function LITClient({
         }
 
   const facts = [
-    { label: 'When', value: EDITION.dates },
+    { label: 'When', value: `${EDITION.dates}, ${EDITION.time}` },
     { label: 'Length', value: `${EDITION.days.length} days` },
     { label: 'Fee', value: feeInline },
     { label: 'Open to', value: 'All health professionals' },

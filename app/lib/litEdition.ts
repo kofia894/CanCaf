@@ -28,6 +28,8 @@ export interface LitEdition {
   tagline: string
   /** Display date range, e.g. "16 – 18 December 2026". */
   dates: string
+  /** Daily session time, shown next to the dates, e.g. "1:00 PM GMT daily". */
+  time: string
   /** Last day of the programme, ISO. Used for structured data / sitemap only. */
   startDate: string
   endDate: string
@@ -52,9 +54,10 @@ export const CURRENT_LIT_EDITION: LitEdition = {
   number: 2,
   title: 'Leading Trust in the Age of Health Data & AI',
   tagline: 'Protecting Data. Governing AI. Transforming Healthcare Responsibly.',
-  dates: '16 – 18 December 2026',
-  startDate: '2026-12-16',
-  endDate: '2026-12-18',
+  dates: '21 – 23 December 2026',
+  time: '1:00 PM GMT daily',
+  startDate: '2026-12-21',
+  endDate: '2026-12-23',
   about: [
     'The growing use of health data and Artificial Intelligence (AI) is transforming healthcare delivery, creating new opportunities as well as responsibilities. Health professionals need the knowledge and leadership skills to protect sensitive health information, govern AI responsibly and build trust in digital healthcare.',
     'CanCAF invites health professionals to its three-day LIT Leadership Training Programme to explore the principles and practical application of responsible health data and AI governance.',
@@ -63,8 +66,8 @@ export const CURRENT_LIT_EDITION: LitEdition = {
     'To equip health professionals with the knowledge, leadership perspectives and practical tools to safeguard health data, promote ethical and responsible AI adoption, manage emerging risks and drive trusted digital transformation in healthcare.',
   days: [
     {
-      isoDate: '2026-12-16',
-      date: '16 December 2026',
+      isoDate: '2026-12-21',
+      date: '21 December 2026',
       title: 'Health Data Privacy and Protection',
       topics: [
         'Principles of health data privacy and confidentiality',
@@ -75,8 +78,8 @@ export const CURRENT_LIT_EDITION: LitEdition = {
       ],
     },
     {
-      isoDate: '2026-12-17',
-      date: '17 December 2026',
+      isoDate: '2026-12-22',
+      date: '22 December 2026',
       title: 'Governing Artificial Intelligence in Health',
       topics: [
         'Understanding AI applications in healthcare',
@@ -87,8 +90,8 @@ export const CURRENT_LIT_EDITION: LitEdition = {
       ],
     },
     {
-      isoDate: '2026-12-18',
-      date: '18 December 2026',
+      isoDate: '2026-12-23',
+      date: '23 December 2026',
       title: 'Operationalizing Responsible Data and AI Governance',
       topics: [
         'Establishing effective data and AI governance structures',
@@ -115,5 +118,5 @@ export const CURRENT_LIT_EDITION: LitEdition = {
   // artwork can't appear against the new dates
   flyerCandidates: ['/lit2flyer.webp', '/lit2flyer.png', '/lit2flyer.jpg'],
   flyerAlt:
-    'LIT — Leading Trust in the Age of Health Data & AI. 16–18 December 2026. Organised by CanCAF.',
+    'LIT — Leading Trust in the Age of Health Data & AI. 21–23 December 2026. Organised by CanCAF.',
 }

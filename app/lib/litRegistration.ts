@@ -38,6 +38,64 @@ export function escapeHtml(value: string): string {
 }
 
 /**
+ * Zoom joining details for the current edition.
+ *
+ * Read from server-only env vars, never from code or Sanity: the repo and the
+ * Sanity dataset are both public, and a leaked link invites gatecrashers.
+ * Returns null until LIT_ZOOM_JOIN_URL is set, so the email falls back to the
+ * "we'll send joining details" wording.
+ */
+function getZoomDetails() {
+  const joinUrl = process.env.LIT_ZOOM_JOIN_URL?.trim()
+  if (!joinUrl) return null
+  return {
+    joinUrl,
+    meetingId: process.env.LIT_ZOOM_MEETING_ID?.trim() || '',
+    passcode: process.env.LIT_ZOOM_PASSCODE?.trim() || '',
+    calendarUrl: process.env.LIT_ZOOM_CALENDAR_URL?.trim() || '',
+  }
+}
+
+function renderZoomBlock(): string {
+  const zoom = getZoomDetails()
+  if (!zoom) {
+    return `
+            <p style="color: #52525b; line-height: 1.6;">
+              We'll be in touch by email with session details and joining instructions. Please keep an eye on your inbox.
+            </p>`
+  }
+
+  const row = (label: string, value: string) =>
+    `<tr><td style="padding: 6px 0; color: #71717a; width: 130px;">${label}</td><td style="padding: 6px 0; color: #18181b; font-weight: 600;">${value}</td></tr>`
+
+  return `
+            <div style="background-color: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 20px 24px; margin: 24px 0;">
+              <h3 style="color: #18181b; margin: 0 0 4px 0; font-size: 17px;">How to join on Zoom</h3>
+              <p style="color: #52525b; line-height: 1.6; margin: 0 0 12px 0;">
+                All sessions run on Zoom, ${escapeHtml(CURRENT_LIT_EDITION.dates)}, ${escapeHtml(CURRENT_LIT_EDITION.time)}. Use the same link every day.
+              </p>
+              <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+                ${zoom.meetingId ? row('Meeting ID', escapeHtml(zoom.meetingId)) : ''}
+                ${zoom.passcode ? row('Passcode', escapeHtml(zoom.passcode)) : ''}
+              </table>
+              <div style="text-align: center; margin: 20px 0 8px 0;">
+                <a href="${escapeHtml(zoom.joinUrl)}"
+                   style="background-color: #0F766E; color: white; padding: 12px 24px; text-decoration: none; border-radius: 9999px; font-weight: 500; display: inline-block;">
+                  Join Zoom Meeting
+                </a>
+              </div>
+              ${
+                zoom.calendarUrl
+                  ? `<p style="text-align: center; margin: 8px 0 0 0; font-size: 14px;"><a href="${escapeHtml(zoom.calendarUrl)}" style="color: #0F766E;">Add all sessions to your calendar (.ics)</a></p>`
+                  : ''
+              }
+              <p style="color: #71717a; font-size: 13px; line-height: 1.6; margin: 16px 0 0 0;">
+                Please keep this email, and don't share the link — it's for registered participants only.
+              </p>
+            </div>`
+}
+
+/**
  * Send the team notification and the participant confirmation.
  * Best-effort — a delivery failure must never lose a registration.
  */
@@ -96,12 +154,10 @@ export async function sendLitRegistrationEmails(doc: LitRegistrationDocument): P
           <div style="padding: 32px; background-color: #f9fafb;">
             <h2 style="color: #18181b; margin-top: 0;">Hello ${escapeHtml(name)},</h2>
             <p style="color: #52525b; line-height: 1.6;">
-              Your registration for <strong>LIT — ${escapeHtml(CURRENT_LIT_EDITION.title)}</strong> (${escapeHtml(CURRENT_LIT_EDITION.dates)}) is confirmed.
+              Your registration for <strong>LIT — ${escapeHtml(CURRENT_LIT_EDITION.title)}</strong> (${escapeHtml(CURRENT_LIT_EDITION.dates)}, ${escapeHtml(CURRENT_LIT_EDITION.time)}) is confirmed.
             </p>
             ${paidLine}
-            <p style="color: #52525b; line-height: 1.6;">
-              We'll be in touch by email with session details and joining instructions. Please keep an eye on your inbox.
-            </p>
+            ${renderZoomBlock()}
             <div style="text-align: center; margin: 32px 0;">
               <a href="https://cancaf.org/programs/lit"
                  style="background-color: #0F766E; color: white; padding: 12px 24px; text-decoration: none; border-radius: 9999px; font-weight: 500; display: inline-block;">

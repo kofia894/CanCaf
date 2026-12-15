@@ -15,7 +15,7 @@ import { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: 'Programs',
-  description: 'Explore CanCAF programmes focused on cancer care capacity building — including LIT: Leading Trust in the Age of Health Data & AI (16–18 December 2026).',
+  description: 'Explore CanCAF programmes focused on cancer care capacity building — including LIT: Leading Trust in the Age of Health Data & AI (21–23 December 2026).',
   openGraph: {
     title: 'Programs - CanCAF',
     description: 'Our upcoming and past programmes, including LIT: Leading Trust in the Age of Health Data & AI and the CGCP-ON Africa certificate programme.',
