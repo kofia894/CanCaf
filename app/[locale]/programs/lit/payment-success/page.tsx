@@ -55,7 +55,7 @@ export default async function LITPaymentSuccessPage({
               <p className="text-zinc-600 leading-relaxed mb-6">
                 {name ? `Thank you, ${name}. ` : ''}Your payment was successful and your place on
                 LIT — {CURRENT_LIT_EDITION.title} ({CURRENT_LIT_EDITION.dates}) is confirmed. We&apos;ve sent a confirmation to
-                your email and will follow up with session details and joining instructions.
+                your email with the Zoom link and joining details.
               </p>
 
               {reference && (

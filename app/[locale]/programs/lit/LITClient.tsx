@@ -104,27 +104,31 @@ export default function LITClient({
   const showMobileBar = registrationOpen && !heroVisible && !registerVisible
 
   // The one orchestrated moment: the hero settles in on load
-  const rise = (delay: number) =>
-    reduceMotion
-      ? {}
-      : {
-          initial: { opacity: 0, y: 14 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const, delay },
-        }
+  // Always animate to visible: the server renders opacity 0 (it can't know the
+  // motion preference), so skipping `animate` would leave the hero blank.
+  const rise = (delay: number) => ({
+    initial: { opacity: 0, y: 14 },
+    animate: { opacity: 1, y: 0 },
+    transition: reduceMotion
+      ? { duration: 0 }
+      : { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const, delay },
+  })
 
   const facts = [
-    { label: 'When', value: `${EDITION.dates}, ${EDITION.time}` },
+    { label: 'When', value: EDITION.dates },
+    { label: 'Time', value: EDITION.time },
     { label: 'Length', value: `${EDITION.days.length} days` },
+    { label: 'Where', value: EDITION.platform },
     { label: 'Fee', value: feeInline },
     { label: 'Open to', value: 'All health professionals' },
+    { label: 'Accredited by', value: EDITION.accreditedBy },
     { label: 'Organised by', value: 'CanCAF' },
   ]
 
   const steps = [
     { title: 'Fill in the form', body: 'Four short steps, about five minutes.' },
     ...(hasFee ? [{ title: 'Pay securely', body: 'Card or mobile money, through Paystack.' }] : []),
-    { title: 'Check your inbox', body: 'Your confirmation, then joining details before Day 1.' },
+    { title: 'Check your inbox', body: 'Your confirmation, with the Zoom link to join.' },
   ]
 
   return (
@@ -245,7 +249,7 @@ export default function LITClient({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div
             className={`grid gap-12 lg:gap-20 items-start ${
-              flyerSrc ? 'lg:grid-cols-[minmax(0,1fr)_360px]' : 'lg:grid-cols-2'
+              flyerSrc ? 'lg:grid-cols-[minmax(0,1fr)_420px]' : 'lg:grid-cols-2'
             }`}
           >
             <div className="max-w-xl">
@@ -253,14 +257,16 @@ export default function LITClient({
                 Health data and AI are changing care. Leadership has to keep pace.
               </h2>
               <p className="text-lg text-zinc-600 leading-[1.75]">{EDITION.about[0]}</p>
+              {flyerSrc && (
+                <div className="mt-12">
+                  <PurposeQuote />
+                </div>
+              )}
             </div>
 
             {flyerSrc ? (
-              <div className="space-y-10">
-                <div className="rounded-2xl overflow-hidden ring-1 ring-zinc-200 shadow-[0_30px_60px_-30px_rgba(16,36,42,0.45)]">
-                  <Image src={flyerSrc} alt={EDITION.flyerAlt} width={762} height={1080} className="w-full h-auto" />
-                </div>
-                <PurposeQuote />
+              <div className="rounded-2xl overflow-hidden ring-1 ring-zinc-200 shadow-[0_30px_60px_-30px_rgba(16,36,42,0.45)]">
+                <Image src={flyerSrc} alt={EDITION.flyerAlt} width={902} height={1280} className="w-full h-auto" />
               </div>
             ) : (
               <div className="lg:pt-2">

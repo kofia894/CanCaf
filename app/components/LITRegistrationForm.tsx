@@ -290,8 +290,8 @@ export default function LITRegistrationForm() {
           You&apos;re registered
         </h3>
         <p className="text-zinc-600 leading-relaxed max-w-md mx-auto">
-          Thank you for registering for LIT. We&apos;ve sent a confirmation to your email and will
-          follow up with session details and joining instructions.
+          Thank you for registering for LIT. We&apos;ve sent a confirmation to your email with
+          the Zoom link and joining details.
         </p>
       </div>
     )

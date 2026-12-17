@@ -28,8 +28,12 @@ export interface LitEdition {
   tagline: string
   /** Display date range, e.g. "16 – 18 December 2026". */
   dates: string
-  /** Daily session time, shown next to the dates, e.g. "1:00 PM GMT daily". */
+  /** Daily session time, shown next to the dates, e.g. "1:00 – 3:00 PM GMT daily". */
   time: string
+  /** Where sessions run, e.g. "Online, via Zoom". */
+  platform: string
+  /** Accrediting body, as printed on the flyer. */
+  accreditedBy: string
   /** Last day of the programme, ISO. Used for structured data / sitemap only. */
   startDate: string
   endDate: string
@@ -55,7 +59,9 @@ export const CURRENT_LIT_EDITION: LitEdition = {
   title: 'Leading Trust in the Age of Health Data & AI',
   tagline: 'Protecting Data. Governing AI. Transforming Healthcare Responsibly.',
   dates: '21 – 23 December 2026',
-  time: '1:00 PM GMT daily',
+  time: '1:00 – 3:00 PM GMT daily',
+  platform: 'Online, via Zoom',
+  accreditedBy: 'NMC, Ghana',
   startDate: '2026-12-21',
   endDate: '2026-12-23',
   about: [
@@ -108,9 +114,12 @@ export const CURRENT_LIT_EDITION: LitEdition = {
     'Doctors',
     'Pharmacists',
     'Allied Health Professionals',
-    'Healthcare Administrators',
-    'Health Informatics Specialists',
+    'Public Health Practitioners',
+    'Healthcare Leaders',
     'Policymakers',
+    'Healthcare Researchers & Academics',
+    'Hospital Administrators & Managers',
+    'Health Informatics Specialists',
   ],
   callToAction:
     'Join CanCAF in building a healthcare environment where data is protected, AI is responsibly governed and innovation strengthens trust and patient care.',
@@ -118,5 +127,5 @@ export const CURRENT_LIT_EDITION: LitEdition = {
   // artwork can't appear against the new dates
   flyerCandidates: ['/lit2flyer.webp', '/lit2flyer.png', '/lit2flyer.jpg'],
   flyerAlt:
-    'LIT — Leading Trust in the Age of Health Data & AI. 21–23 December 2026. Organised by CanCAF.',
+    'LIT — Leading Trust in the Age of Health Data & AI. 21–23 December 2026, 1:00–3:00 PM GMT daily on Zoom. Accredited by NMC, Ghana. Guest speakers: Ms. Patricia Adusei-Poku and Bernard Charles Acquah. Organised by CanCAF.',
 }

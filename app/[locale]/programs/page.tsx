@@ -195,13 +195,14 @@ export default async function ProgramsPage() {
 
               {/* Flyer when available, otherwise the three days */}
               {litFlyer ? (
-                <div className="relative min-h-[340px]">
+                <div className="flex items-center justify-center px-8 pb-10 md:px-12 lg:py-12 lg:pl-0">
                   <Image
                     src={litFlyer}
                     alt={LIT_EDITION.flyerAlt}
-                    fill
-                    sizes="(min-width: 1024px) 40vw, 100vw"
-                    className="object-cover object-top"
+                    width={902}
+                    height={1280}
+                    sizes="(min-width: 480px) 400px, 100vw"
+                    className="w-full max-w-[400px] h-auto rounded-2xl"
                   />
                 </div>
               ) : (

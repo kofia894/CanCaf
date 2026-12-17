@@ -104,14 +104,15 @@ export default function Hero({ upcomingFlyer = null }: HeroProps) {
                       height={1080}
                       className="w-full h-auto"
                     />
-                    <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#F59E0B] text-white text-[11px] font-semibold rounded-full shadow-lg">
-                      <span className="relative flex h-1.5 w-1.5">
-                        <span className="absolute inline-flex h-full w-full rounded-full bg-white opacity-75 animate-ping"></span>
-                        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-white"></span>
-                      </span>
-                      Registration Open
-                    </span>
                   </div>
+                  {/* Sits on the top edge so it never covers the flyer's logo or title */}
+                  <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#F59E0B] text-white text-[11px] font-semibold rounded-full shadow-lg">
+                    <span className="relative flex h-1.5 w-1.5">
+                      <span className="absolute inline-flex h-full w-full rounded-full bg-white opacity-75 animate-ping"></span>
+                      <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-white"></span>
+                    </span>
+                    Registration Open
+                  </span>
                   <p className="text-center text-white/60 text-xs mt-3 font-medium">
                     Tap to register for LIT
                   </p>
@@ -171,15 +172,6 @@ export default function Hero({ upcomingFlyer = null }: HeroProps) {
                       priority
                     />
 
-                    {/* Registration badge */}
-                    <span className="absolute top-4 left-4 inline-flex items-center gap-2 px-3 py-1.5 bg-[#F59E0B] text-white text-xs font-semibold rounded-full shadow-lg">
-                      <span className="relative flex h-1.5 w-1.5">
-                        <span className="absolute inline-flex h-full w-full rounded-full bg-white opacity-75 animate-ping"></span>
-                        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-white"></span>
-                      </span>
-                      Registration Open
-                    </span>
-
                     {/* Caption on hover */}
                     <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/80 to-transparent opacity-0 group-hover:opacity-100 motion-slow">
                       <span className="inline-flex items-center gap-2 text-white text-sm font-medium">
@@ -190,6 +182,15 @@ export default function Hero({ upcomingFlyer = null }: HeroProps) {
                       </span>
                     </div>
                   </div>
+
+                  {/* Registration badge: on the top edge, clear of the flyer's logo and title */}
+                  <span className="absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap inline-flex items-center gap-2 px-3 py-1.5 bg-[#F59E0B] text-white text-xs font-semibold rounded-full shadow-lg">
+                    <span className="relative flex h-1.5 w-1.5">
+                      <span className="absolute inline-flex h-full w-full rounded-full bg-white opacity-75 animate-ping"></span>
+                      <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-white"></span>
+                    </span>
+                    Registration Open
+                  </span>
                 </div>
               </Link>
             </motion.div>
