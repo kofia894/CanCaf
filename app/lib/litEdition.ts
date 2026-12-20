@@ -76,12 +76,12 @@ export const CURRENT_LIT_EDITION: LitEdition = {
   number: 2,
   title: 'Leading Trust in the Age of Health Data & AI',
   tagline: 'Protecting Data. Governing AI. Transforming Healthcare Responsibly.',
-  dates: '16 – 18 February 2027',
+  dates: '10 – 12 February 2027',
   time: '1:00 – 3:00 PM GMT daily',
   platform: 'Online, via Zoom',
   accreditedBy: 'NMC, Ghana',
-  startDate: '2027-02-16',
-  endDate: '2027-02-18',
+  startDate: '2027-02-10',
+  endDate: '2027-02-12',
   about: [
     'The growing use of health data and Artificial Intelligence (AI) is transforming healthcare delivery, creating new opportunities as well as responsibilities. Health professionals need the knowledge and leadership skills to protect sensitive health information, govern AI responsibly and build trust in digital healthcare.',
     'CanCAF invites health professionals to its three-day LIT Leadership Training Programme to explore the principles and practical application of responsible health data and AI governance.',
@@ -90,8 +90,8 @@ export const CURRENT_LIT_EDITION: LitEdition = {
     'To equip health professionals with the knowledge, leadership perspectives and practical tools to safeguard health data, promote ethical and responsible AI adoption, manage emerging risks and drive trusted digital transformation in healthcare.',
   days: [
     {
-      isoDate: '2027-02-16',
-      date: '16 February 2027',
+      isoDate: '2027-02-10',
+      date: '10 February 2027',
       title: 'Health Data Privacy and Protection',
       topics: [
         'Principles of health data privacy and confidentiality',
@@ -102,8 +102,8 @@ export const CURRENT_LIT_EDITION: LitEdition = {
       ],
     },
     {
-      isoDate: '2027-02-17',
-      date: '17 February 2027',
+      isoDate: '2027-02-11',
+      date: '11 February 2027',
       title: 'Governing Artificial Intelligence in Health',
       topics: [
         'Understanding AI applications in healthcare',
@@ -114,8 +114,8 @@ export const CURRENT_LIT_EDITION: LitEdition = {
       ],
     },
     {
-      isoDate: '2027-02-18',
-      date: '18 February 2027',
+      isoDate: '2027-02-12',
+      date: '12 February 2027',
       title: 'Operationalizing Responsible Data and AI Governance',
       topics: [
         'Establishing effective data and AI governance structures',
@@ -146,11 +146,11 @@ export const CURRENT_LIT_EDITION: LitEdition = {
   // shows the original December dates: add the updated flyer as /lit2flyer-feb2027
   flyerCandidates: ['/lit2flyer-feb2027.webp', '/lit2flyer-feb2027.png', '/lit2flyer-feb2027.jpg'],
   flyerAlt:
-    'LIT — Leading Trust in the Age of Health Data & AI. 16–18 February 2027, 1:00–3:00 PM GMT daily on Zoom. Accredited by NMC, Ghana. Guest speakers: Ms. Patricia Adusei-Poku and Bernard Charles Acquah. Organised by CanCAF.',
+    'LIT — Leading Trust in the Age of Health Data & AI. 10–12 February 2027, 1:00–3:00 PM GMT daily on Zoom. Accredited by NMC, Ghana. Guest speakers: Ms. Patricia Adusei-Poku and Bernard Charles Acquah. Organised by CanCAF.',
   postponement: {
-    heading: 'New dates: 16 – 18 February 2027',
+    heading: 'New dates: 10 – 12 February 2027',
     intro:
-      'By popular request, the second edition of the Lead, Influence & Transform (LIT) programme has been postponed. It will now take place online from Tuesday 16 to Thursday 18 February 2027, 1:00 – 3:00 PM GMT daily, giving more people the chance to plan ahead and take part.',
+      'By popular request, the second edition of the Lead, Influence & Transform (LIT) programme has been rescheduled. It will now take place online from Wednesday 10 to Friday 12 February 2027, 1:00 – 3:00 PM GMT daily.',
     points: [
       {
         question: 'Already registered?',
@@ -166,6 +166,6 @@ export const CURRENT_LIT_EDITION: LitEdition = {
     closing:
       'Thank you for your patience and your interest in LIT. We look forward to welcoming you in February.',
     short:
-      'LIT has moved to 16 – 18 February 2027. Registration is currently paused and will reopen ahead of the new dates.',
+      'LIT has moved to 10 – 12 February 2027. Registration is currently paused and will reopen ahead of the new dates.',
   },
 }

@@ -180,7 +180,7 @@ export default function LITClient({
                   </span>
                 ) : (
                   <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-white/10 text-white/80 text-sm font-medium">
-                    {postponement ? 'Postponed to February 2027' : 'Registration closed'}
+                    {postponement ? 'Rescheduled to February 2027' : 'Registration closed'}
                   </span>
                 )}
                 <span className="text-sm text-white/60">

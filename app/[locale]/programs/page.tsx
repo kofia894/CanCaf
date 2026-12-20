@@ -15,7 +15,7 @@ import { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: 'Programs',
-  description: 'Explore CanCAF programmes focused on cancer care capacity building — including LIT: Leading Trust in the Age of Health Data & AI (16–18 February 2027).',
+  description: 'Explore CanCAF programmes focused on cancer care capacity building — including LIT: Leading Trust in the Age of Health Data & AI (10–12 February 2027).',
   openGraph: {
     title: 'Programs - CanCAF',
     description: 'Our upcoming and past programmes, including LIT: Leading Trust in the Age of Health Data & AI and the CGCP-ON Africa certificate programme.',
@@ -170,7 +170,7 @@ export default async function ProgramsPage() {
                     </span>
                   ) : (
                     <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-white/10 text-white/80 text-sm font-medium">
-                      {postponement ? 'Postponed to February 2027' : 'Registration closed'}
+                      {postponement ? 'Rescheduled to February 2027' : 'Registration closed'}
                     </span>
                   )}
                   <span className="text-sm text-white/60">
