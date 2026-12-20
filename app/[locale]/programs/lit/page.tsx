@@ -29,7 +29,7 @@ export function generateMetadata(): Metadata {
     ],
     openGraph: {
       title: `LIT - ${EDITION.title}`,
-      description: `${EDITION.tagline} ${EDITION.dates}. Registration is now open.`,
+      description: `${EDITION.tagline} ${EDITION.dates}.`,
       ...(flyer ? { images: [flyer] } : {}),
     },
   }

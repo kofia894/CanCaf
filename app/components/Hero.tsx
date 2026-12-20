@@ -13,6 +13,8 @@ interface HeroProps {
    * deploy, and by the current LIT edition's flyer being present in /public.
    */
   upcomingFlyer?: { src: string; alt: string } | null
+  /** Short LIT announcement under the buttons, e.g. a postponement. Links to the full notice. */
+  notice?: string
 }
 
 /**
@@ -21,7 +23,7 @@ interface HeroProps {
  * Animation: Simple fade-up with staggered reveal
  */
 
-export default function Hero({ upcomingFlyer = null }: HeroProps) {
+export default function Hero({ upcomingFlyer = null, notice }: HeroProps) {
   const t = useTranslations('hero')
 
   return (
@@ -86,6 +88,25 @@ export default function Hero({ upcomingFlyer = null }: HeroProps) {
                 {t('ctaSecondary')}
               </Link>
             </motion.div>
+
+            {notice && (
+              <motion.div
+                className="mt-8 md:mt-10 max-w-xl"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, ease: 'easeOut', delay: 0.3 }}
+              >
+                <Link
+                  href="/programs/lit#register"
+                  className="block rounded-2xl border border-white/20 bg-black/40 backdrop-blur-sm px-5 py-4 text-white motion-fast hover:bg-black/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+                >
+                  <span className="block text-sm md:text-base leading-relaxed">{notice}</span>
+                  <span className="mt-2 inline-block text-sm font-semibold text-[#FBBF24] underline underline-offset-4">
+                    Read the full notice
+                  </span>
+                </Link>
+              </motion.div>
+            )}
 
             {/* Upcoming programme flyer (mobile / tablet) */}
             {upcomingFlyer && (

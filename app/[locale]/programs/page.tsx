@@ -15,7 +15,7 @@ import { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: 'Programs',
-  description: 'Explore CanCAF programmes focused on cancer care capacity building — including LIT: Leading Trust in the Age of Health Data & AI (21–23 December 2026).',
+  description: 'Explore CanCAF programmes focused on cancer care capacity building — including LIT: Leading Trust in the Age of Health Data & AI (16–18 February 2027).',
   openGraph: {
     title: 'Programs - CanCAF',
     description: 'Our upcoming and past programmes, including LIT: Leading Trust in the Age of Health Data & AI and the CGCP-ON Africa certificate programme.',
@@ -36,6 +36,7 @@ export default async function ProgramsPage() {
   )
   const registrationOpen = settings?.litRegistrationOpen !== false
   const litFlyer = resolveLitFlyer()
+  const postponement = registrationOpen ? null : LIT_EDITION.postponement
 
   const programs = [
     {
@@ -137,7 +138,7 @@ export default async function ProgramsPage() {
       <section className="py-20 md:py-28 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="font-[family-name:var(--font-montserrat)] text-3xl md:text-[2.5rem] font-bold tracking-[-0.02em] leading-[1.1] text-zinc-900 mb-10">
-            {registrationOpen ? 'Upcoming programme' : 'Latest programme'}
+            {registrationOpen || postponement ? 'Upcoming programme' : 'Latest programme'}
           </h2>
 
           <Link
@@ -169,7 +170,7 @@ export default async function ProgramsPage() {
                     </span>
                   ) : (
                     <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-white/10 text-white/80 text-sm font-medium">
-                      Registration closed
+                      {postponement ? 'Postponed to February 2027' : 'Registration closed'}
                     </span>
                   )}
                   <span className="text-sm text-white/60">
@@ -182,7 +183,9 @@ export default async function ProgramsPage() {
                 </h3>
                 <p className="text-lg text-white/80 font-medium mb-3 max-w-xl">{LIT_EDITION.tagline}</p>
                 <p className="text-white/55 leading-relaxed max-w-xl mb-10">
-                  {LIT_EDITION.dates}. A three-day programme for health professionals.
+                  {postponement
+                    ? postponement.short
+                    : `${LIT_EDITION.dates}. A three-day programme for health professionals.`}
                 </p>
 
                 <span className="inline-flex items-center gap-2.5 pl-7 pr-6 py-3.5 bg-[#F59E0B] text-zinc-950 rounded-full text-base font-semibold group-hover:bg-[#FBBF24] motion-fast">
@@ -213,7 +216,12 @@ export default async function ProgramsPage() {
                         {day.isoDate.slice(-2)}
                       </span>
                       <span className="pt-1 border-l border-white/15 pl-5">
-                        <span className="block text-xs text-white/50 mb-1">Dec</span>
+                        <span className="block text-xs text-white/50 mb-1">
+                          {new Date(`${day.isoDate}T12:00:00Z`).toLocaleDateString('en-GB', {
+                            month: 'short',
+                            timeZone: 'UTC',
+                          })}
+                        </span>
                         <span className="block font-semibold leading-snug">{day.title}</span>
                       </span>
                     </li>

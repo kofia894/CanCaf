@@ -48,6 +48,11 @@ export default async function Home() {
             ? { src: litFlyer, alt: CURRENT_LIT_EDITION.flyerAlt }
             : null
         }
+        notice={
+          settings?.litRegistrationOpen === false
+            ? CURRENT_LIT_EDITION.postponement?.short
+            : undefined
+        }
       />
 
       {/* News Section */}

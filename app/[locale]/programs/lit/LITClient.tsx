@@ -71,6 +71,7 @@ export default function LITClient({
   feeGhs,
 }: LITClientProps) {
   const reduceMotion = useReducedMotion()
+  const postponement = registrationOpen ? null : EDITION.postponement
   const hasFee = feeUsd > 0
   const feePrimary = !hasFee
     ? 'Free'
@@ -179,7 +180,7 @@ export default function LITClient({
                   </span>
                 ) : (
                   <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-white/10 text-white/80 text-sm font-medium">
-                    Registration closed
+                    {postponement ? 'Postponed to February 2027' : 'Registration closed'}
                   </span>
                 )}
                 <span className="text-sm text-white/60">
@@ -206,6 +207,14 @@ export default function LITClient({
                     className={`inline-flex items-center gap-2.5 pl-7 pr-6 py-4 bg-[#F59E0B] text-zinc-950 rounded-full text-base font-semibold motion-fast hover:bg-[#FBBF24] active:scale-[0.98] ${focusOnInk}`}
                   >
                     Register for {feePrimary}
+                    <ArrowRight />
+                  </a>
+                ) : postponement ? (
+                  <a
+                    href="#register"
+                    className={`inline-flex items-center gap-2.5 pl-7 pr-6 py-4 bg-white text-zinc-900 rounded-full text-base font-semibold motion-fast hover:bg-white/90 ${focusOnInk}`}
+                  >
+                    Read about the new dates
                     <ArrowRight />
                   </a>
                 ) : (
@@ -445,6 +454,32 @@ export default function LITClient({
                 </p>
                 <LITRegistrationForm />
               </div>
+            </div>
+          ) : postponement ? (
+            <div className="max-w-3xl mx-auto bg-white rounded-[1.75rem] ring-1 ring-zinc-200 shadow-[0_24px_60px_-36px_rgba(16,36,42,0.35)] p-6 sm:p-8 md:p-12">
+              <h2 className={`${headingClass} mb-6`}>{postponement.heading}</h2>
+              <p className="text-lg text-zinc-600 leading-[1.75]">{postponement.intro}</p>
+
+              <dl className="my-8 border-y border-zinc-200 divide-y divide-zinc-200">
+                {postponement.points.map((point) => (
+                  <div key={point.question} className="py-6 grid sm:grid-cols-[190px_minmax(0,1fr)] gap-2 sm:gap-8">
+                    <dt className="font-semibold text-zinc-900">{point.question}</dt>
+                    <dd className="text-zinc-600 leading-relaxed">{point.answer}</dd>
+                  </div>
+                ))}
+              </dl>
+
+              <p className="text-zinc-600 leading-relaxed">{postponement.closing}</p>
+              <p className="mt-4 text-zinc-600">
+                Questions? Contact us at{' '}
+                <a
+                  href="mailto:info@cancaf.org"
+                  className={`text-[#0F766E] font-medium underline underline-offset-4 decoration-[#0F766E]/30 hover:decoration-[#0F766E] rounded-sm ${focusRing}`}
+                >
+                  info@cancaf.org
+                </a>
+                .
+              </p>
             </div>
           ) : (
             <div className="max-w-xl">

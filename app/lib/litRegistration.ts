@@ -43,9 +43,11 @@ export function escapeHtml(value: string): string {
  * Read from server-only env vars, never from code or Sanity: the repo and the
  * Sanity dataset are both public, and a leaked link invites gatecrashers.
  * Returns null until LIT_ZOOM_JOIN_URL is set, so the email falls back to the
- * "we'll send joining details" wording.
+ * "we'll send joining details" wording. Also null while the edition is
+ * postponed, since the configured meeting is for the original dates.
  */
 function getZoomDetails() {
+  if (CURRENT_LIT_EDITION.postponement) return null
   const joinUrl = process.env.LIT_ZOOM_JOIN_URL?.trim()
   if (!joinUrl) return null
   return {
