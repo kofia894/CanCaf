@@ -150,7 +150,7 @@ export const CURRENT_LIT_EDITION: LitEdition = {
   postponement: {
     heading: 'New dates: 10 – 12 February 2027',
     intro:
-      'By popular request, the second edition of the Lead, Influence & Transform (LIT) programme has been rescheduled. It will now take place online from Wednesday 10 to Friday 12 February 2027, 1:00 – 3:00 PM GMT daily.',
+      'Kindly be informed that the second edition of the Lead, Influence & Transform (LIT) programme has been rescheduled. It will now take place online from Wednesday 10 to Friday 12 February 2027, 1:00 – 3:00 PM GMT daily.',
     points: [
       {
         question: 'Already registered?',
